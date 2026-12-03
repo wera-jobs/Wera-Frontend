@@ -9,12 +9,11 @@ import { CompanyLogo } from '../components/CompanyLogo';
 import { TuneSuggestions } from '../components/TuneSuggestions';
 import { CHIP_BUTTON, JobCard } from '../components/JobCard';
 import { JobDrawer } from '../components/JobDrawer';
-import { MatchLine } from '../components/FitEvidence';
 import { ScoreRing } from '../components/ScoreRing';
 import { StatTile } from '../components/StatTile';
 import { EarlyBadge, OLD_POSTING_DAYS, OldPostingBadge, PostedAge, StatusPill } from '../components/JobBadges';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/States';
-import { daysUp, jobMeta, relTime, stepId, toYou } from '../lib/format';
+import { daysUp, jobMeta, relTime, stepId } from '../lib/format';
 import { useWeeklyGoal } from '../lib/goals';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 
@@ -84,7 +83,6 @@ function TopPick({ job, passedOver, onOpen, onStatus }: { job: Job; passedOver: 
               Best fit among postings from the last {OLD_POSTING_DAYS} days: {passedOver === 1 ? 'a higher score below is' : `${passedOver} higher scores below are`} on older postings, which are often filled.
             </p>
           )}
-          <MatchLine job={job} fallback={job.reason ? toYou(job.reason) : null} className="mt-2.5 max-w-2xl" />
           <div className="mt-3 text-xs text-faint">
             {meta || '—'} · <PostedAge job={job} />
           </div>
