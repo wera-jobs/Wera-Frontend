@@ -3,10 +3,8 @@ import { Ban, Bookmark, BookmarkCheck, ExternalLink } from 'lucide-react';
 import { ScoreRing } from './ScoreRing';
 import { Link } from 'react-router-dom';
 import { CompanyLogo } from './CompanyLogo';
-import { Badge } from './Badge';
-import { MatchLine } from './FitEvidence';
 import { AutofilledBadge, CategoryChips, EarlyBadge, OldPostingBadge, PostedAge, StatusPill } from './JobBadges';
-import { jobMeta, payText, prettyReason, toYou, verdictLabel, verdictOf } from '../lib/format';
+import { jobMeta, payText, prettyReason, verdictLabel, verdictOf } from '../lib/format';
 import type { AppStatus, Job } from '../api/types';
 
 /** The small bordered buttons on cards. */
@@ -116,19 +114,14 @@ export function JobCard({
                 +{job.also_in.length} {job.also_in.length === 1 ? 'city' : 'cities'}
               </span>
             )}
-            {job.sponsorship === 'yes' && (
-              <Badge variant="good" className="shrink-0">
-                Sponsors visas
-              </Badge>
-            )}
           </div>
-          {job.stage === 'excluded' && job.exclude_reason ? (
+          {/* The cover stays short: keywords, sponsorship and the requirements
+              are in the job view. Only a ruled-out job says why here. */}
+          {job.stage === 'excluded' && job.exclude_reason && (
             <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-bad">
               Not a match: {prettyReason(job.exclude_reason)}
               {job.exclude_evidence ? ` (${job.exclude_evidence})` : ''}
             </p>
-          ) : (
-            <MatchLine job={job} fallback={job.reason ? toYou(job.reason) : null} className="mt-2.5" />
           )}
           <div className="mt-2.5 flex min-h-6 flex-wrap items-end justify-between gap-2">
             <CategoryChips cats={job.matched_categories} />

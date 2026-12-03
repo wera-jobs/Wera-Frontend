@@ -5,7 +5,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import clsx from 'clsx';
-import { ArrowLeft, Check, Clock, FilePlus, FileText, Lightbulb, LoaderCircle, Lock, Mail, MessageCircleQuestion, Play, Send, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Clock, Code2, FilePlus, FileText, Folder, Lightbulb, LoaderCircle, Lock, Mail, MessageCircleQuestion, Play, Send, X } from 'lucide-react';
 import { errorMessage } from '../api/client';
 import {
   askDebug,
@@ -19,6 +19,7 @@ import {
   type DebugHint,
   type DebugRun,
 } from '../api/debug';
+import { ChatMarkdown } from '../components/ChatMarkdown';
 import { DebugReportView } from '../components/interview/DebugReport';
 import { Modal } from '../components/Modal';
 import { ErrorState } from '../components/States';
@@ -44,6 +45,21 @@ function sortFiles(paths: string[]) {
     return a.localeCompare(b);
   });
 }
+
+/** The files under their folders, in the order sortFiles gives: top-level files have the folder "". */
+function byFolder(paths: string[]) {
+  const out: { dir: string; files: string[] }[] = [];
+  for (const p of sortFiles(paths)) {
+    const cut = p.lastIndexOf('/');
+    const dir = cut < 0 ? '' : p.slice(0, cut);
+    const last = out[out.length - 1];
+    if (last && last.dir === dir) last.files.push(p);
+    else out.push({ dir, files: [p] });
+  }
+  return out;
+}
+
+type SaveState = 'saved' | 'saving' | 'failed';
 
 function Brief({ a }: { a: DebugAttempt }) {
   return (
@@ -215,19 +231,31 @@ function Workspace({ a }: { a: DebugAttempt }) {
 
   // Save as the user types (a moment after they stop), so a reload loses nothing.
   const dirty = useRef(false);
+  const [saved, setSaved] = useState<SaveState>('saved');
   useEffect(() => {
     if (!dirty.current) return;
     const t = setTimeout(() => {
-      saveDebugFiles(a.id, filesRef.current).catch(() => {});
       dirty.current = false;
+      saveDebugFiles(a.id, filesRef.current).then(
+        () => setSaved((s) => (dirty.current ? s : 'saved')),
+        () => setSaved('failed'),
+      );
     }, 1500);
     return () => clearTimeout(t);
   }, [files, a.id]);
 
   const edit = useCallback((v: string) => {
     dirty.current = true;
+    setSaved('saving');
     setFiles((f) => ({ ...f, [open]: v }));
   }, [open]);
+  // A Markdown file opens as it reads; its source is a click away.
+  const [source, setSource] = useState(false);
+  const openFile = (p: string) => {
+    setOpen(p);
+    setSource(false);
+  };
+  const isDoc = open.endsWith('.md');
 
   const doRun = useCallback(async () => {
     if (running) return;
@@ -235,7 +263,9 @@ function Workspace({ a }: { a: DebugAttempt }) {
     setSide('tests');
     try {
       setRun(await runDebugTests(a.id, filesRef.current));
+      // A run saves the files too.
       dirty.current = false;
+      setSaved('saved');
     } catch (e) {
       toast.error(errorMessage(e, 'The tests could not run'));
     } finally {
@@ -287,14 +317,15 @@ function Workspace({ a }: { a: DebugAttempt }) {
     const name = window.prompt(`New file (your own tests go in ${dir})`, a.stack.id === 'django' ? `${dir}test_mine.py` : `${dir}mine.test.js`);
     const path = name?.trim().replace(/^\/+/, '');
     if (!path) return;
-    if (files[path] != null) return setOpen(path);
+    if (files[path] != null) return openFile(path);
     if (!/^[\w./-]+$/.test(path) || path.split('/').some((p) => p === '..' || p === '.' || !p)) {
       toast.error('Use letters, numbers, dots, dashes and slashes');
       return;
     }
     dirty.current = true;
+    setSaved('saving');
     setFiles((f) => ({ ...f, [path]: '' }));
-    setOpen(path);
+    openFile(path);
   };
 
   useEffect(() => {
@@ -308,7 +339,8 @@ function Workspace({ a }: { a: DebugAttempt }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [doRun]);
 
-  const paths = sortFiles(Object.keys(files));
+  const folders = byFolder(Object.keys(files));
+  const cut = open.lastIndexOf('/');
   const late = left < 5 * 60_000;
   return (
     <div className="flex h-dvh flex-col bg-bg text-text">
@@ -320,10 +352,13 @@ function Workspace({ a }: { a: DebugAttempt }) {
           <h1 className="truncate text-sm font-semibold">{a.project.title}</h1>
           <p className="text-[11px] text-faint">{a.stack.label}</p>
         </div>
+        <span className="ml-auto text-[11px] text-faint" aria-live="polite">
+          {saved === 'saving' ? 'Saving…' : saved === 'failed' ? <span className="text-bad">Not saved: check your connection</span> : 'All changes saved'}
+        </span>
         <span
           role="timer"
           aria-label={`${clock(left)} left`}
-          className={clsx('ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-sm tabular-nums', late ? 'bg-bad/10 text-bad' : 'bg-surface-2 text-text')}
+          className={clsx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-sm tabular-nums', late ? 'bg-bad/10 text-bad' : 'bg-surface-2 text-text')}
         >
           <Clock className="size-3.5" /> {clock(left)}
         </span>
@@ -353,36 +388,79 @@ function Workspace({ a }: { a: DebugAttempt }) {
               <FilePlus className="size-3.5" />
             </button>
           </div>
-          <ul className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
-            {paths.map((p) => (
-              <li key={p}>
-                <button
-                  type="button"
-                  onClick={() => setOpen(p)}
-                  aria-current={p === open ? 'true' : undefined}
-                  className={clsx(
-                    'flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left font-mono text-[12px]',
-                    p === open ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-surface-2 hover:text-text',
-                  )}
-                >
-                  {locked.has(p) ? <Lock className="size-3 shrink-0" aria-hidden="true" /> : <FileText className="size-3 shrink-0" aria-hidden="true" />}
-                  <span className="truncate">{p}</span>
-                  {locked.has(p) && <span className="sr-only"> (locked)</span>}
-                </button>
-              </li>
+          <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
+            {folders.map(({ dir, files: list }) => (
+              // README.md leads and the other top-level files follow the folders: two groups with no folder.
+              <div key={list[0]} className={dir ? 'mt-1.5' : undefined}>
+                {dir && (
+                  <p className="flex items-center gap-1.5 px-2 py-1 font-mono text-[12px] text-faint">
+                    <Folder className="size-3 shrink-0" aria-hidden="true" /> {dir}
+                  </p>
+                )}
+                <ul aria-label={dir || 'Top level'}>
+                  {list.map((p) => (
+                    <li key={p}>
+                      <button
+                        type="button"
+                        onClick={() => openFile(p)}
+                        aria-current={p === open ? 'true' : undefined}
+                        aria-label={p + (locked.has(p) ? ' (locked)' : '')}
+                        className={clsx(
+                          'flex w-full items-center gap-1.5 rounded-md py-1 pr-2 text-left font-mono text-[12px]',
+                          dir ? 'pl-6' : 'pl-2',
+                          p === open ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-surface-2 hover:text-text',
+                        )}
+                      >
+                        {locked.has(p) ? <Lock className="size-3 shrink-0" aria-hidden="true" /> : p.endsWith('.md') ? <BookOpen className="size-3 shrink-0" aria-hidden="true" /> : <FileText className="size-3 shrink-0" aria-hidden="true" />}
+                        <span className="truncate">{p.slice(dir ? dir.length + 1 : 0)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </nav>
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col max-lg:min-h-[50dvh]">
-          <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 font-mono text-[12px] text-muted">
-            {open}
-            {locked.has(open) && <span className="rounded bg-surface-2 px-1.5 font-sans text-[10px] text-faint">locked: put back as shipped on every run</span>}
+          <div className="flex min-h-9 items-center gap-2 border-b border-border px-3 py-1.5 text-[12px]">
+            <span className="min-w-0 truncate font-mono">
+              {cut >= 0 && <span className="text-faint">{open.slice(0, cut + 1)}</span>}
+              <span className="text-text">{open.slice(cut + 1)}</span>
+            </span>
+            {locked.has(open) && (
+              <span className="inline-flex items-center gap-1 rounded bg-surface-2 px-1.5 py-0.5 text-[10px] text-faint">
+                <Lock className="size-2.5" aria-hidden="true" /> Read-only: put back as shipped on every run
+              </span>
+            )}
+            {isDoc && (
+              <div role="group" aria-label="View" className="ml-auto flex rounded-md border border-border p-0.5">
+                {([[false, 'Preview', BookOpen], [true, 'Source', Code2]] as const).map(([src, label, Icon]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={source === src}
+                    onClick={() => setSource(src)}
+                    className={clsx('inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium', source === src ? 'bg-surface-2 text-text' : 'text-muted hover:text-text')}
+                  >
+                    <Icon className="size-3" aria-hidden="true" /> {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="min-h-0 flex-1">
-            <Suspense fallback={<div className="p-4 text-sm text-muted">Loading the editor…</div>}>
-              <CodeEditor key={open} path={open} value={files[open] ?? ''} readOnly={locked.has(open)} onChange={edit} onRun={() => void doRun()} />
-            </Suspense>
+            {isDoc && !source ? (
+              <div className="h-full overflow-y-auto bg-surface">
+                <article aria-label={open} className="mx-auto max-w-3xl px-8 py-7">
+                  <ChatMarkdown text={files[open] ?? ''} variant="doc" />
+                </article>
+              </div>
+            ) : (
+              <Suspense fallback={<div className="p-4 text-sm text-muted">Loading the editor…</div>}>
+                <CodeEditor key={open} path={open} value={files[open] ?? ''} readOnly={locked.has(open)} onChange={edit} onRun={() => void doRun()} />
+              </Suspense>
+            )}
           </div>
         </main>
 
