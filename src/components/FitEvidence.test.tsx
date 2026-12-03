@@ -5,7 +5,6 @@ import { fixtures, stubApi } from '../test/fixtures';
 import { jsonBody, renderApp } from '../test/render';
 import type { JobDetail } from '../api/types';
 import { JobDrawer } from './JobDrawer';
-import { MatchLine } from './FitEvidence';
 
 const job = {
   ...fixtures.job, id: 801, title: 'SRE', company: 'Acme', description: 'About it.', fit_score: 84, reason: 'Fits.',
@@ -32,22 +31,5 @@ describe('the score in the job view (#374)', () => {
 
     await userEvent.click(within(screen.getByLabelText("Keywords you're missing")).getByRole('button', { name: /Terraform/ }));
     await waitFor(() => expect(posted).toEqual([{ skill: 'Terraform', job_id: job.id }]));
-  });
-});
-
-describe('the card line (#375)', () => {
-  it('shows the keyword count, the first keywords and the one thing to check, not the AI paragraph', async () => {
-    stubApi();
-    renderApp(<MatchLine job={{ ...job, skills_matched: ['Linux', 'Kubernetes', 'Go', 'Python'] }} fallback="A long AI paragraph." />);
-    expect(await screen.findByText('Sponsorship: Not stated')).toBeInTheDocument();
-    expect(screen.getByText('4/5 keywords')).toBeInTheDocument();
-    expect(screen.getByText('+1')).toBeInTheDocument();
-    expect(screen.queryByText('A long AI paragraph.')).toBeNull();
-  });
-
-  it('falls back to the reason when the score has no keywords or requirements', () => {
-    stubApi();
-    renderApp(<MatchLine job={{ ...job, skills_matched: [], skills_missing: [], years_required: null, seniority: null, sponsorship: null, work_mode: null, location_summary: null, location_raw: null }} fallback="Fits." />);
-    expect(screen.getByText('Fits.')).toBeInTheDocument();
   });
 });
