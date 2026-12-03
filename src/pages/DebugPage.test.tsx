@@ -22,7 +22,7 @@ const attempt = (over: Partial<DebugAttempt> = {}): DebugAttempt => ({
   id: 7, project, stack: { id: 'node', label: 'Node.js (Express)' },
   brief: { from: 'Grace Mensah, Customer Success', subject: 'Five complaints', body: 'Users say a task goes missing between pages.' },
   complaints: [{ id: 'B1', title: 'Pages drop a task', difficulty: 'easy' }, { id: 'B2', title: 'Create answers 200', difficulty: 'easy' }],
-  files: { 'README.md': '# Tasks', 'src/paginate.js': 'slice(start, start + perPage - 1)', 'test/tasks.test.js': 'test()' },
+  files: { 'README.md': '# Tasks\n\nA to-do API.\n\n| Method | Path |\n| --- | --- |\n| `GET` | `/tasks` |', 'src/paginate.js': 'slice(start, start + perPage - 1)', 'test/tasks.test.js': 'test()' },
   locked: ['test/tasks.test.js'], started_at: now.toISOString(), deadline: new Date(now.getTime() + 3600_000).toISOString(), now: now.toISOString(),
   submitted_at: null, hint_points: 0, hint_budget: 12, hints: [], chat: [], runs: 0, ai: true, report: null, ...over,
 });
@@ -52,7 +52,7 @@ describe('Debug a codebase (#351)', () => {
       { path: '/interview' },
     );
     await userEvent.click(await screen.findByRole('radio', { name: 'Node.js (Express)' }));
-    await userEvent.click(screen.getByRole('button', { name: /Start: 60 min/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Start .* in Node\.js \(Express\)$/ }));
     expect(await screen.findByText('workspace')).toBeInTheDocument();
     expect(started).toEqual({ project: 'tasks', stack: 'node' });
   });
@@ -81,10 +81,19 @@ describe('Debug a codebase (#351)', () => {
     expect(await screen.findByText('Users say a task goes missing between pages.')).toBeInTheDocument();
     expect(screen.getByRole('timer')).toHaveAccessibleName(/left/);
 
+    // The README opens as a readme (its table drawn), with the source a click away.
+    const readme = screen.getByRole('article', { name: 'README.md' });
+    expect(within(readme).getByRole('heading', { name: 'Tasks' })).toBeInTheDocument();
+    expect(within(readme).getByRole('columnheader', { name: 'Method' })).toBeInTheDocument();
+    expect(within(readme).getByRole('cell', { name: '/tasks' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Source' }));
+    expect(await screen.findByLabelText('Code: README.md')).toBeInTheDocument();
+
     await userEvent.click(screen.getByRole('button', { name: 'src/paginate.js' }));
     const code = await screen.findByLabelText('Code: src/paginate.js');
     await userEvent.clear(code);
     await userEvent.type(code, 'slice(start, start + perPage)');
+    expect(screen.getByText('Saving…')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /^test\/tasks\.test\.js ?\(locked\)$/ }));
     expect(await screen.findByLabelText('Code: test/tasks.test.js')).toHaveAttribute('readonly');
 

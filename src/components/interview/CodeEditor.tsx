@@ -1,9 +1,13 @@
 // The code editor of the debugging practice (#351): CodeMirror, coloured
-// from the app's theme tokens so it follows light and dark.
+// from the app's theme tokens so it follows light and dark. Syntax colours
+// are the --code-* tokens in index.css, one set per theme: CodeMirror's own
+// palette is made for a white page and goes dark blue on dark.
 import { useEffect, useRef } from 'react';
 import { basicSetup, EditorView } from 'codemirror';
 import { EditorState, type Extension } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags as t } from '@lezer/highlight';
 import { indentWithTab } from '@codemirror/commands';
 import { javascript } from '@codemirror/lang-javascript';
 import { python } from '@codemirror/lang-python';
@@ -28,6 +32,20 @@ const theme = EditorView.theme({
   },
   '.cm-panels': { backgroundColor: 'var(--color-surface-2)', color: 'var(--color-text)' },
 });
+
+const syntax = HighlightStyle.define([
+  { tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.operatorKeyword, t.definitionKeyword, t.modifier], color: 'var(--code-keyword)' },
+  { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--code-string)' },
+  { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--code-number)' },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--code-comment)', fontStyle: 'italic' },
+  { tag: [t.function(t.variableName), t.function(t.propertyName), t.function(t.definition(t.variableName))], color: 'var(--code-function)' },
+  { tag: [t.className, t.typeName, t.namespace], color: 'var(--code-type)' },
+  { tag: [t.propertyName, t.attributeName], color: 'var(--code-property)' },
+  { tag: [t.definition(t.variableName), t.definition(t.propertyName)], color: 'var(--color-text)' },
+  { tag: [t.variableName, t.self], color: 'var(--color-text)' },
+  { tag: [t.operator, t.punctuation, t.bracket, t.separator], color: 'var(--code-punct)' },
+  { tag: t.invalid, color: 'var(--color-bad)' },
+]);
 
 /** One file in an editor; onChange gets every edit. Read-only files cannot be typed in. */
 export default function CodeEditor({
@@ -65,6 +83,7 @@ export default function CodeEditor({
           keymap.of([indentWithTab, { key: 'Mod-Enter', run: () => (run.current?.(), true) }]),
           language(path),
           theme,
+          syntaxHighlighting(syntax),
           EditorState.readOnly.of(!!readOnly),
           EditorView.editable.of(!readOnly),
           EditorView.contentAttributes.of({ 'aria-label': `Code: ${path}` }),

@@ -25,6 +25,16 @@
   --color-series-dim: #41537A;
   --color-glow: rgb(255 122 89 / 0.06);
   --color-shimmer: rgb(255 255 255 / 0.04);
+
+  /* Syntax colours for the code editor (debug practice). */
+  --code-keyword: #F47A5E;
+  --code-string: #86CB78;
+  --code-number: #EDB44E;
+  --code-comment: #6F768A;
+  --code-function: #7FA2FF;
+  --code-type: #4FC2BD;
+  --code-property: #C9CDD9;
+  --code-punct: #9AA0B2;
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 2px 10px -4px rgb(0 0 0 / 0.45);
   --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 12px 28px -12px rgb(0 0 0 / 0.65);
 
@@ -57,6 +67,15 @@
   --color-series-dim: #B4C0E6;
   --color-glow: rgb(217 101 63 / 0.06);
   --color-shimmer: rgb(29 31 36 / 0.045);
+
+  --code-keyword: #A8411F;
+  --code-string: #2F7540;
+  --code-number: #8A5D0F;
+  --code-comment: #7A7F8B;
+  --code-function: #3B50B4;
+  --code-type: #1B6F6C;
+  --code-property: #3A3F4B;
+  --code-punct: #5F6470;
   --shadow-card: 0 1px 2px rgb(29 31 36 / 0.04), 0 2px 8px -2px rgb(29 31 36 / 0.06);
   --shadow-card-hover: 0 2px 4px rgb(29 31 36 / 0.05), 0 12px 24px -10px rgb(29 31 36 / 0.14);
 }
