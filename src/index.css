@@ -316,3 +316,30 @@ a.inline-flex:active {
 :root[data-theme="light"] .google-btn:hover {
   background-color: #f8f9fa;
 }
+
+/* Ask Wera (#376): a blinking caret after the text while an answer streams,
+   and a soft shimmer on "Reading your data" before the first words. */
+.chat-streaming > div > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 2px;
+  background: var(--color-text);
+  animation: chat-caret 1s steps(1) infinite;
+}
+@keyframes chat-caret { 50% { opacity: 0; } }
+.chat-thinking {
+  background: linear-gradient(90deg, var(--color-muted) 0%, var(--color-text) 50%, var(--color-muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chat-think 1.6s linear infinite;
+}
+@keyframes chat-think { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chat-streaming > div > :last-child::after, .chat-thinking { animation: none; }
+}
