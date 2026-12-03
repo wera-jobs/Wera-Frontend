@@ -6,7 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppShell } from './layout/AppShell';
 import {
-  AskPage, CommunityPage, IndustriesPage, IndustryPage, InterviewPage, NewPostPage, PostPage, ProfilePage,
+  AskPage, CommunityPage, IndustriesPage, IndustryPage, InterviewPage, DebugPage, NewPostPage, PostPage, ProfilePage,
   CompanyPage, ConnectExtensionPage, ReviewPage, SettingsPage, SponsorshipPage, TrackerPage, WelcomePage,
 } from './pages/lazy';
 import { RequireAuth } from './auth/RequireAuth';
@@ -66,6 +66,8 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="welcome" element={<WelcomePage />} />
                 <Route path="connect-extension" element={<ConnectExtensionPage />} />
                 <Route element={<RequireProfile />}>
+                  {/* Full screen, outside the shell: the debugging workspace (#351). */}
+                  <Route path="interview/debug/:id" element={<DebugPage />} />
                   <Route element={<AppShell />}>
                     <Route index element={<TodayPage />} />
                     <Route path="jobs" element={<JobsPage />} />
