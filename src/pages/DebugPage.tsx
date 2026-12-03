@@ -184,7 +184,8 @@ function Hints({ a, hints, chat, points, onHint, onAsk, busy }: {
 function Workspace({ a }: { a: DebugAttempt }) {
   useDocumentTitle(`${a.project.title} · debugging`);
   const [files, setFiles] = useState<Record<string, string>>(a.files);
-  const [open, setOpen] = useState(() => sortFiles(Object.keys(a.files)).find((p) => p !== 'README.md' && !p.endsWith('.json')) ?? 'README.md');
+  // The README first: it has the endpoints and the rules the code should follow.
+  const [open, setOpen] = useState(() => (a.files['README.md'] != null ? 'README.md' : sortFiles(Object.keys(a.files))[0] ?? ''));
   const [side, setSide] = useState<Side>('brief');
   const [run, setRun] = useState<DebugRun | null>(null);
   const [running, setRunning] = useState(false);
