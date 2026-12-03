@@ -52,7 +52,7 @@ export function AfterTheMatch() {
       <div className="grid items-start gap-x-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           <p className="font-mono text-xs tracking-wider text-faint uppercase">Inside Wera</p>
-          <h2 className="font-display mt-3 text-3xl font-normal tracking-[-0.02em] text-balance sm:text-4xl">Everything after the match.</h2>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">Everything after the match.</h2>
           <p className="mt-3 max-w-md leading-relaxed text-muted">
             Your resume, your applications and your interview prep sit next to your jobs, so nothing ends up in a spreadsheet.
           </p>

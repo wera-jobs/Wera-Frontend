@@ -84,7 +84,7 @@ export default function PostPage() {
       <Link to="/community" className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-text">
         <ArrowLeft className="size-3.5" /> Community
       </Link>
-      <h1 className="font-serif text-[34px] leading-tight font-semibold tracking-tight text-text">{p.title}</h1>
+      <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em] text-text">{p.title}</h1>
       <div className="mt-4 flex items-center gap-3 border-b border-border pb-5">
         <Avatar user={p.author} size={40} self={false} />
         <div className="text-sm">
@@ -117,7 +117,7 @@ export default function PostPage() {
         )}
       </div>
 
-      <Prose text={p.body} className="font-serif text-[17px] leading-[1.75] text-text/90" />
+      <Prose text={p.body} className="text-[16px] leading-[1.7] text-text/90" />
 
       {p.tags.length > 0 && (
         <div className="mt-6 flex flex-wrap gap-1.5">

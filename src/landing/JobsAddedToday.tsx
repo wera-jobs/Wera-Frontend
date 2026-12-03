@@ -261,7 +261,7 @@ export function JobsAddedToday({ openJobs, companies }: { openJobs: string; comp
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <p className="font-mono text-xs tracking-wider text-faint uppercase">Fresh from career pages</p>
-            <h2 className="font-display mt-3 text-3xl font-normal tracking-[-0.02em] sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
               Jobs added today.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">

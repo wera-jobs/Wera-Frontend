@@ -17,7 +17,6 @@
   --color-bad: #FF5C7A;
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
 
   /* Chart and decoration tokens (not Tailwind utilities). */

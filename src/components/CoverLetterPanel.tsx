@@ -131,10 +131,10 @@ export function CoverLetterPanel({ job }: { job: JobDetail }) {
             onChange={(e) => setText(e.target.value)}
             rows={20}
             aria-label="Cover letter"
-            className="w-full resize-y rounded-lg border border-border bg-surface-2/50 p-3 font-serif text-[14px] leading-relaxed text-text focus:border-accent/60"
+            className="w-full resize-y rounded-lg border border-border bg-surface-2/50 p-3 text-[14px] leading-relaxed text-text focus:border-accent/60"
           />
         ) : (
-          <div className="space-y-3.5 font-serif text-[14.5px] leading-[1.65] text-text">
+          <div className="space-y-3.5 text-[14px] leading-[1.65] text-text">
             {(letter.data?.body ?? '').split(/\n{2,}/).map((p, i) => (
               <p key={i} className="whitespace-pre-line">
                 {p}
