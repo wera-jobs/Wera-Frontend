@@ -26,6 +26,9 @@ export function JobRow({
   onOpen: (id: number) => void;
 }) {
   const verdict = verdictOf(job.fit_score);
+  const have = job.skills_matched?.length ?? 0;
+  const total = have + (job.skills_missing?.length ?? 0);
+  const kw = job.fit_score != null && total ? { have, total } : null;
   return (
     <tr
       onClick={() => onOpen(job.id)}
@@ -61,13 +64,19 @@ export function JobRow({
       <td className="px-3 py-2.5">
         <span className={clsx('font-mono text-sm font-semibold', verdictColor[verdict])}>
           {job.fit_score ?? (job.estimated_score != null ? (
-            <span className="text-faint" title="Estimated; the AI score is on its way">
+            <span className="text-faint" title="Estimated; the full score is on its way">
               ~{job.estimated_score}
             </span>
           ) : (
             '—'
           ))}
         </span>
+        {/* Many jobs share a score: the keyword count tells them apart (#375). */}
+        {kw && (
+          <span className="block font-mono text-[10px] whitespace-nowrap text-faint" title={`${kw.have} of ${kw.total} of the posting's keywords are on your profile`}>
+            {kw.have}/{kw.total} kw
+          </span>
+        )}
       </td>
       <td className="max-w-72 px-3 py-2.5 text-sm font-medium text-text">
         <span className="flex min-w-0 items-center gap-2">
@@ -95,7 +104,8 @@ export function JobRow({
         <WorkModeBadge value={job.work_mode} />
       </td>
       <td className="px-3 py-2.5">
-        <SponsorshipBadge value={job.sponsorship} />
+        {/* "Unknown" is most rows: a pill on each said nothing, so only a yes or a no shows (#375). */}
+        {job.sponsorship === 'yes' || job.sponsorship === 'no' ? <SponsorshipBadge value={job.sponsorship} /> : <span className="text-xs text-faint" title="The posting does not say">—</span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs whitespace-nowrap text-faint 2xl:table-cell">
         <span className="inline-flex items-center gap-1.5">

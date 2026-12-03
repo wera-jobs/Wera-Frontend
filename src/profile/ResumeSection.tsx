@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Copy, FileCode2, FileText, LoaderCircle, Pencil, Plus, Sparkles, Star, Upload } from 'lucide-react';
+import { Copy, FileCode2, FileText, LoaderCircle, Pencil, Plus, Star, Upload } from 'lucide-react';
 import { errorMessage } from '../api/client';
 import {
   useCreateResume, useImportResume, usePatchResume, useResume, useResumes, type ResumeDoc,
@@ -49,7 +49,7 @@ function CreateResume({ replace = false, onDone }: { replace?: boolean; onDone?:
       </section>
       <div className="space-y-4">
         <section className="rounded-card border border-border bg-surface p-5">
-          <div className="flex items-center gap-2"><Sparkles className="size-4 text-accent" /><h2 className="text-sm font-semibold">From your uploaded resume</h2></div>
+          <div className="flex items-center gap-2"><FileText className="size-4 text-accent" /><h2 className="text-sm font-semibold">From your uploaded resume</h2></div>
           <p className="mt-1 text-xs text-muted">The AI arranges your uploaded resume into sections, copying every line word for word. Anything it reworded is flagged.</p>
           <button disabled={!hasUpload || imp.isPending} onClick={() => run({ source: 'profile' })}
             className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-xs font-medium hover:border-accent/40 disabled:opacity-50">

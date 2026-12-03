@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
-import { ArrowLeft, ArrowRight, Check, LoaderCircle, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, FileText, LoaderCircle } from 'lucide-react';
 import { useMe } from '../api/auth';
 import { errorMessage, errorOrNull } from '../api/client';
 import { useDraftProfile, useProfile, useSaveProfile, useSetupPreferences, useSuggestPreferences } from '../api/profile';
@@ -93,7 +93,7 @@ export default function WelcomePage() {
       { markdown, preferences: prefs, answers },
       {
         onSuccess: () => {
-          toast.success('Your matches are ready. AI scores fill in as you browse.');
+          toast.success('Your matches are ready. Full scores fill in as you browse.');
           void navigate('/', { replace: true });
         },
       },
@@ -177,7 +177,7 @@ export default function WelcomePage() {
             ) : (
               suggested && (
                 <div className="flex items-center gap-2 rounded-lg border border-accent-2/30 bg-accent-2/10 px-3 py-2 text-xs text-accent-2">
-                  <Sparkles className="size-3.5" />
+                  <FileText className="size-3.5" />
                   Pre-filled from your resume. Add or remove anything that doesn't fit.
                 </div>
               )

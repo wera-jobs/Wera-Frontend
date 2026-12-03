@@ -9,6 +9,7 @@ import { CompanyLogo } from '../components/CompanyLogo';
 import { TuneSuggestions } from '../components/TuneSuggestions';
 import { CHIP_BUTTON, JobCard } from '../components/JobCard';
 import { JobDrawer } from '../components/JobDrawer';
+import { MatchLine } from '../components/FitEvidence';
 import { ScoreRing } from '../components/ScoreRing';
 import { StatTile } from '../components/StatTile';
 import { EarlyBadge, OLD_POSTING_DAYS, OldPostingBadge, PostedAge, StatusPill } from '../components/JobBadges';
@@ -44,6 +45,8 @@ const FILTERS: Record<TodayFilter, { test: (j: Job, now: number) => boolean; emp
 function TopPick({ job, passedOver, onOpen, onStatus }: { job: Job; passedOver: number; onOpen: (id: number) => void; onStatus: (job: Job, status: AppStatus | null) => void }) {
   const meta = jobMeta(job);
   const saved = job.application_status === 'saved';
+  // Only a good fit is a "pick": the best of a weak day is just the best recent match (#375).
+  const label = job.fit_score == null ? 'Top estimate' : job.fit_score >= 65 ? 'Top pick' : 'Best recent match';
   return (
     <article className="anim-rise surface-featured group relative cursor-pointer rounded-card border border-accent/25 bg-surface p-5 transition-colors duration-150 hover:border-accent/50 has-[h2_button:focus-visible]:ring-2 has-[h2_button:focus-visible]:ring-accent sm:p-6">
       <div className="flex flex-wrap items-start gap-4 sm:gap-5">
@@ -56,7 +59,7 @@ function TopPick({ job, passedOver, onOpen, onStatus }: { job: Job; passedOver: 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-accent/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-widest text-accent uppercase">
-              {job.fit_score == null ? 'Top estimate' : 'Top pick'}
+              {label}
             </span>
             <StatusPill value={job.application_status} />
             <EarlyBadge job={job} />
@@ -66,7 +69,7 @@ function TopPick({ job, passedOver, onOpen, onStatus }: { job: Job; passedOver: 
             <button
               type="button"
               onClick={() => onOpen(job.id)}
-              aria-label={`Top pick: ${job.title} at ${job.company}`}
+              aria-label={`${label}: ${job.title} at ${job.company}`}
               className="stretched text-left outline-none"
             >
               {job.title}
@@ -81,7 +84,7 @@ function TopPick({ job, passedOver, onOpen, onStatus }: { job: Job; passedOver: 
               Best fit among postings from the last {OLD_POSTING_DAYS} days: {passedOver === 1 ? 'a higher score below is' : `${passedOver} higher scores below are`} on older postings, which are often filled.
             </p>
           )}
-          {job.reason && <p className="mt-2.5 line-clamp-3 max-w-2xl text-[13px] leading-relaxed text-muted">{toYou(job.reason)}</p>}
+          <MatchLine job={job} fallback={job.reason ? toYou(job.reason) : null} className="mt-2.5 max-w-2xl" />
           <div className="mt-3 text-xs text-faint">
             {meta || '—'} · <PostedAge job={job} />
           </div>
@@ -203,11 +206,11 @@ export default function TodayPage() {
         <div className="anim-rise flex items-center gap-3 rounded-card border border-accent-2/25 bg-accent-2/[0.06] px-4 py-3">
           <LoaderCircle className="size-4 shrink-0 animate-spin text-accent-2" />
           <div className="min-w-0 text-xs">
-            <span className="font-medium text-text">The AI is grading your matches</span>
+            <span className="font-medium text-text">Scoring your new matches</span>
             <span className="text-muted">
               {' '}
-              · {ungraded.toLocaleString()} to go. The list reorders as grades arrive; open any job to score it in
-              full right away.
+              · {ungraded.toLocaleString()} to go. The list reorders as scores arrive; open any job to score it
+              right away.
             </span>
           </div>
         </div>

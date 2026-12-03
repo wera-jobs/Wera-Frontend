@@ -71,6 +71,21 @@ describe('AuthPage', () => {
     renderApp(<AuthPage mode="login" />);
     expect(screen.queryByRole('link', { name: 'terms of service' })).not.toBeInTheDocument();
   });
+
+  it.each(['login', 'signup'] as const)('offers Continue with Google on %s, which says it is coming soon and calls no server (#379)', async (mode) => {
+    const called: string[] = [];
+    stubApi({
+      'GET /api/auth/me': signedOut,
+      'GET /api/auth/google': () => { called.push('google'); return {}; },
+      'POST /api/auth/login': () => { called.push('login'); return {}; },
+      'POST /api/auth/signup': () => { called.push('signup'); return {}; },
+    });
+    renderApp(<AuthPage mode={mode} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Continue with Google' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Google sign-in is coming soon. Use your email for now.');
+    expect(screen.getByPlaceholderText('you@example.com')).toHaveFocus();
+    expect(called).toEqual([]);
+  });
 });
 
 describe('AppShell', () => {

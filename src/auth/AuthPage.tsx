@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { useAuthConfig, useAuthMutation, useMe } from '../api/auth';
@@ -8,6 +8,7 @@ import { ThemeToggle } from '../lib/theme';
 import { Logo } from '../components/Logo';
 import { INPUT_CLS } from '../lib/styles';
 import { Field } from '../components/Field';
+import { GoogleSignIn } from './GoogleButton';
 
 /** Login and signup share one card; `mode` picks the form. */
 export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
@@ -19,6 +20,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const emailRef = useRef<HTMLInputElement>(null);
   const mailEnabled = useAuthConfig().data?.mail_enabled ?? false;
 
   if (me.data) return <Navigate to={from} replace />;
@@ -51,6 +53,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           onSubmit={submit}
           className="anim-rise space-y-4 rounded-card border border-border bg-surface p-5"
         >
+          <GoogleSignIn onComingSoon={() => emailRef.current?.focus()} />
           {mode === 'signup' && (
             <Field label="Name">
               <input
@@ -64,6 +67,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           )}
           <Field label="Email">
             <input
+              ref={emailRef}
               type="email"
               required
               value={email}

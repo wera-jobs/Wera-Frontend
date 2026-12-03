@@ -1,4 +1,4 @@
-import { LoaderCircle, Sparkles } from 'lucide-react';
+import { LoaderCircle, PenLine } from 'lucide-react';
 import clsx from 'clsx';
 import { INPUT_CLS } from '../lib/styles';
 
@@ -23,7 +23,7 @@ export function ProfileEditor({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted">
-          Every job is scored against this text. Check it and fix anything the AI got wrong.
+          Every job is scored against this text. Check it and fix anything that is wrong.
         </p>
         <button
           type="button"
@@ -34,9 +34,9 @@ export function ProfileEditor({
           {drafting ? (
             <LoaderCircle className="size-3.5 animate-spin" />
           ) : (
-            <Sparkles className="size-3.5" />
+            <PenLine className="size-3.5" />
           )}
-          {drafting ? 'Writing…' : value ? 'Redraft with AI' : 'Draft with AI'}
+          {drafting ? 'Writing…' : value ? 'Redraft from my resume' : 'Draft from my resume'}
         </button>
       </div>
       {draftError && (

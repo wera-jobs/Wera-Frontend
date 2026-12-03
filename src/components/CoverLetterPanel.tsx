@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Download, LoaderCircle, PenLine, RefreshCw, Sparkles } from 'lucide-react';
+import { Copy, Download, LoaderCircle, PenLine, RefreshCw } from 'lucide-react';
 import { useMe } from '../api/auth';
 import { downloadFile, errorMessage } from '../api/client';
 import { ErrorState } from './States';
@@ -47,7 +47,7 @@ export function CoverLetterPanel({ job }: { job: JobDetail }) {
           without repeating your resume, and you can edit every word.
         </p>
         <button onClick={generate} className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg hover:bg-accent/85">
-          <Sparkles className="size-4" /> Write my letter
+          <PenLine className="size-4" /> Write my letter
         </button>
         <span className="text-[11px] text-faint">Takes about five seconds.</span>
       </div>
@@ -131,10 +131,10 @@ export function CoverLetterPanel({ job }: { job: JobDetail }) {
             onChange={(e) => setText(e.target.value)}
             rows={20}
             aria-label="Cover letter"
-            className="w-full resize-y rounded-lg border border-border bg-surface-2/50 p-3 font-serif text-[14px] leading-relaxed text-text focus:border-accent/60"
+            className="w-full resize-y rounded-lg border border-border bg-surface-2/50 p-3 text-[14px] leading-relaxed text-text focus:border-accent/60"
           />
         ) : (
-          <div className="space-y-3.5 font-serif text-[14.5px] leading-[1.65] text-text">
+          <div className="space-y-3.5 text-[14px] leading-[1.65] text-text">
             {(letter.data?.body ?? '').split(/\n{2,}/).map((p, i) => (
               <p key={i} className="whitespace-pre-line">
                 {p}

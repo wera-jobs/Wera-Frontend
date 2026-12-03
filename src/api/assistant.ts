@@ -120,7 +120,7 @@ export async function askAssistant(
       if (event === 'thread') handlers.onThread?.(parsed as unknown as { thread_id: number; title: string; job_id: number | null });
       else if (event === 'delta') handlers.onDelta?.(typeof parsed.text === 'string' ? parsed.text : '');
       else if (event === 'done') done = parsed as unknown as AskResult;
-      else if (event === 'error') throw new ApiError(502, typeof parsed.error === 'string' ? parsed.error : 'The AI service did not answer; try again');
+      else if (event === 'error') throw new ApiError(502, typeof parsed.error === 'string' ? parsed.error : 'Wera could not answer just now; try again');
     }
     if (end) break;
   }
@@ -140,4 +140,34 @@ export function answerParts(text: string): ({ text: string } | { source: Assista
   }
   if (at < text.length) out.push({ text: text.slice(at) });
   return out;
+}
+
+/** The answer as plain text for Copy: the source tags taken out. */
+export function plainAnswer(text: string): string {
+  return text.replace(/\s?\[(facts|profile|resume|job|fit|h1b|tracker)\]/g, '').trim();
+}
+
+const DAY = 86_400_000;
+
+/** Conversations under Today, Yesterday, Previous 7 days, Previous 30 days and Older, newest first. */
+export function groupThreads(threads: AssistantThread[], now = Date.now()): { label: string; threads: AssistantThread[] }[] {
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  const start = midnight.getTime();
+  const label = (t: AssistantThread) => {
+    const at = new Date(t.updated_at || t.created_at).getTime();
+    if (!Number.isFinite(at) || at >= start) return 'Today';
+    if (at >= start - DAY) return 'Yesterday';
+    if (at >= start - 7 * DAY) return 'Previous 7 days';
+    if (at >= start - 30 * DAY) return 'Previous 30 days';
+    return 'Older';
+  };
+  const groups: { label: string; threads: AssistantThread[] }[] = [];
+  for (const t of threads) {
+    const l = label(t);
+    const g = groups.find((x) => x.label === l);
+    if (g) g.threads.push(t);
+    else groups.push({ label: l, threads: [t] });
+  }
+  return groups;
 }

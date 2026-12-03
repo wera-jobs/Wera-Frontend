@@ -33,11 +33,11 @@ export function ScoreRing({
         className="relative shrink-0"
         style={{ width: box, height: box }}
         role="img"
-        aria-label={`Estimated fit ${estimate}, full AI score pending`}
+        aria-label={`Estimated fit ${estimate}, full score pending`}
         title={
           ai
-            ? 'A quick AI grade; the full score, with its reason, comes when you open the job or in a later pass'
-            : 'Estimated from your profile; the AI score is on its way'
+            ? 'A quick estimate; the full score, with the keywords behind it, comes when you open the job'
+            : 'Estimated from your profile; the full score is on its way'
         }
       >
         <svg width={box} height={box} className="-rotate-90">

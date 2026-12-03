@@ -20,8 +20,10 @@ export function NextStep({ job, className }: { job: Pick<Job, 'next_step' | 'nex
   if (!job.next_step && !job.next_step_at) return null;
   const due = job.next_step_at ? new Date(job.next_step_at).getTime() : null;
   const late = due != null && due < now;
+  const text = `Next: ${job.next_step || 'Next step'}${job.next_step_at ? ` · ${late ? 'was due ' : ''}${whenText(job.next_step_at, false)}` : ''}`;
   return (
-    <div className={clsx('truncate text-[11px]', late ? 'text-bad' : 'text-muted', className)}>
+    // One line, cut with an ellipsis; the full step is in the tooltip (#377).
+    <div title={text} className={clsx('truncate text-[11px]', late ? 'text-bad' : 'text-muted', className)}>
       <span className="font-medium">Next:</span> {job.next_step || 'Next step'}
       {job.next_step_at && <span>{` · ${late ? 'was due ' : ''}${whenText(job.next_step_at, false)}`}</span>}
     </div>

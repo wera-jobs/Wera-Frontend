@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { LoaderCircle, Sparkles } from 'lucide-react';
+import { ClipboardPaste, LoaderCircle } from 'lucide-react';
 import { errorMessage } from '../api/client';
 import { useAddJob, useIndustries, useReadPosting, type NewJob } from '../api/hooks';
 import { INPUT_CLS } from '../lib/styles';
@@ -83,7 +83,7 @@ export function AddJobDialog({ onClose, onAdded }: { onClose: () => void; onAdde
         disabled={!canRead}
         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-xs font-medium hover:border-accent/40 disabled:opacity-50"
       >
-        {read.isPending ? <LoaderCircle className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5 text-accent" />}
+        {read.isPending ? <LoaderCircle className="size-3.5 animate-spin" /> : <ClipboardPaste className="size-3.5 text-accent" />}
         Fill from the posting
       </button>
 
