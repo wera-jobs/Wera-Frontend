@@ -130,9 +130,12 @@ export function MatchLine({ job, fallback, className }: { job: Job; fallback?: s
         </span>
       )}
       {matched.slice(0, 3).map((s) => (
-        <Badge key={s} variant="good">
-          {s}
-        </Badge>
+        // A long keyword ("gradient-boosted decision trees (LightGBM/...)") is cut, with the whole in the tooltip.
+        <span key={s} title={s} className="max-w-48">
+          <Badge variant="good" className="max-w-full">
+            <span className="truncate">{s}</span>
+          </Badge>
+        </span>
       ))}
       {matched.length > 3 && <span className="text-[11px] whitespace-nowrap text-faint">+{matched.length - 3}</span>}
       {concern && (
