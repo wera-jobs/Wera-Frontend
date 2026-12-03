@@ -88,7 +88,7 @@ export function JobResumePanel({ job }: { job: JobDetail }) {
       {!doc ? (
         <div className="rounded-card border border-border bg-surface p-4">
           <p className="text-xs leading-relaxed text-muted">
-            Tailor a copy of your resume for {job.company}: the AI reorders skills and rewords bullets toward this posting
+            Tailor a copy of your resume for {job.company}: Wera reorders skills and rewords bullets toward this posting
             using only what your resume says, then it is fitted to one page. Your main resume is not changed.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">

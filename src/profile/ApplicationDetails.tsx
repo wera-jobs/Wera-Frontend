@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, LoaderCircle, Sparkles } from 'lucide-react';
+import { AlertTriangle, FileText, LoaderCircle } from 'lucide-react';
 import { errorMessage } from '../api/client';
 import { Link } from 'react-router-dom';
 import { useApplicant, useDetailsConflicts, useResolveConflict, useSaveApplicant, useSuggestApplicant, type Applicant, type ResumeJob, type ResumeSchool } from '../api/extension';
@@ -244,7 +244,7 @@ export function ApplicationDetails() {
         </p>
         <button type="button" onClick={fromResume} disabled={suggest.isPending}
           className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-xs font-medium text-text hover:border-accent/40 disabled:opacity-60">
-          {suggest.isPending ? <LoaderCircle className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />} Fill blanks from my resume
+          {suggest.isPending ? <LoaderCircle className="size-3.5 animate-spin" /> : <FileText className="size-3.5" />} Fill blanks from my resume
         </button>
       </div>
       {GROUPS.map((g) => (

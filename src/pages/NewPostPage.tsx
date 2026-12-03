@@ -45,7 +45,7 @@ export default function NewPostPage() {
         maxLength={140}
         placeholder="Title"
         aria-label="Title"
-        className="w-full bg-transparent font-serif text-[32px] leading-tight font-semibold text-text placeholder:text-faint/70 focus:outline-none"
+        className="w-full bg-transparent text-[32px] tracking-[-0.02em] leading-tight font-semibold text-text placeholder:text-faint/70 focus:outline-none"
       />
       <div className="mt-3 mb-2 flex items-center gap-1 border-b border-border">
         {[
@@ -65,7 +65,7 @@ export default function NewPostPage() {
         <span className="ml-auto text-[11px] text-faint tabular-nums">{words} words</span>
       </div>
       {preview ? (
-        <Prose text={body || '_Nothing to preview yet._'} className="min-h-[320px] font-serif text-[17px] leading-[1.75] text-text/90" />
+        <Prose text={body || '_Nothing to preview yet._'} className="min-h-[320px] text-[16px] leading-[1.7] text-text/90" />
       ) : (
         <textarea
           value={body}
@@ -74,7 +74,7 @@ export default function NewPostPage() {
           maxLength={20000}
           placeholder={'Share what worked: the process, the questions, what you would do differently.\n\nFormatting: ## heading, - list item, **bold**, `code`.'}
           aria-label="Post body"
-          className="w-full resize-y bg-transparent py-3 font-serif text-[17px] leading-[1.75] text-text placeholder:font-sans placeholder:text-sm placeholder:text-faint focus:outline-none"
+          className="w-full resize-y bg-transparent py-3 text-[16px] leading-[1.7] text-text placeholder:text-sm placeholder:text-faint focus:outline-none"
         />
       )}
 

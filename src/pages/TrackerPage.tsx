@@ -116,18 +116,19 @@ function KanbanCard({
           {/* Text, not a link: the whole card is one button (a link inside it would nest controls); the job view links the company. */}
           <span className="truncate">{job.company}</span>
         </div>
-        <div className="mt-1 flex items-center gap-1.5 text-[10px] text-faint">
-          <span>
+        {/* Pills wrap between each other, never inside: a narrow column puts them on a new line (#377). */}
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-faint">
+          <span className="whitespace-nowrap">
             {job.applied_at && job.application_status !== 'saved'
               ? `applied ${relTime(job.applied_at)}`
               : `${job.application_status === 'applied' ? 'first seen ' : ''}${relTime(job.first_seen_at)}`}
           </span>
-          {payText(job, true) && <span className="font-medium text-muted">{payText(job, true)}</span>}
+          {payText(job, true) && <span className="font-medium whitespace-nowrap text-muted">{payText(job, true)}</span>}
           <AutofilledBadge at={job.autofilled_at} />
           <ClosedBadge at={job.closed_at} />
           {stale && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-warn/10 px-1.5 py-px font-medium text-warn" title="Applied over 2 weeks ago with no next step scheduled">
-              <Clock className="size-2.5" /> {daysOld}d no reply
+            <span className="inline-flex items-center gap-1 rounded-full border border-warn/25 bg-warn/10 px-2 py-0.5 leading-4 font-medium whitespace-nowrap text-warn" title="Applied over 2 weeks ago with no next step scheduled">
+              <Clock className="size-2.5 shrink-0" /> No reply {daysOld}d
             </span>
           )}
         </div>

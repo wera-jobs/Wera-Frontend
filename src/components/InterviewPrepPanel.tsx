@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import { CheckCircle2, Copy, Eye, EyeOff, GraduationCap, LoaderCircle, MessageSquareText, RefreshCw, Sparkles } from 'lucide-react';
+import { CheckCircle2, Copy, Eye, EyeOff, GraduationCap, LoaderCircle, MessageSquareText, RefreshCw, Reply } from 'lucide-react';
 import { errorMessage } from '../api/client';
 import { ErrorState } from './States';
 import { useInterviewPrep, usePracticeAnswer, usePracticeThreads, useWriteInterviewPrep } from '../api/hooks';
@@ -195,7 +195,7 @@ function Question({
                   }
                   className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg hover:bg-accent/85 disabled:opacity-50"
                 >
-                  {practice.isPending && !practice.variables?.follow_up ? <LoaderCircle className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
+                  {practice.isPending && !practice.variables?.follow_up ? <LoaderCircle className="size-3.5 animate-spin" /> : <MessageSquareText className="size-3.5" />}
                   {practice.isPending && !practice.variables?.follow_up ? 'Reading your answer…' : 'Get feedback'}
                 </button>
                 {words < 10 ? (
@@ -236,7 +236,7 @@ function Question({
                       }
                       className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg hover:bg-accent/85 disabled:opacity-50"
                     >
-                      {practice.isPending && practice.variables?.follow_up ? <LoaderCircle className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
+                      {practice.isPending && practice.variables?.follow_up ? <LoaderCircle className="size-3.5 animate-spin" /> : <Reply className="size-3.5" />}
                       Reply to follow-up
                     </button>
                     {followWords < 10 && <span className="text-[11px] text-faint">At least 10 words.</span>}
@@ -282,7 +282,7 @@ export function InterviewPrepPanel({ job }: { job: JobDetail }) {
           disabled={write.isPending}
           className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg hover:bg-accent/85 disabled:opacity-60"
         >
-          {write.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+          {write.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <GraduationCap className="size-4" />}
           {write.isPending ? 'Reading the posting and your profile…' : 'Prepare for this interview'}
         </button>
         <span className="text-[11px] text-faint">Takes about 20 seconds.</span>

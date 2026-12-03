@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, Eye, EyeOff, GripVertical, Link2, MoreHorizontal, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, Eye, EyeOff, GripVertical, Link2, MoreHorizontal, PenLine, Plus, Trash2 } from 'lucide-react';
 import type { Bullet, Entry, ResumeData, ReviewCheck, Section, SkillGroup } from '../api/resumes';
 import { BulletSuggest } from './BulletSuggest';
 import { move, newBullet, newEntry, newSection, newSkillGroup, removeAt, replaceAt, SECTION_PRESETS, targetId, type Issues } from './edit';
@@ -115,7 +115,7 @@ function Bullets({ bullets, onChange, issues, role, jobId }: { bullets: Bullet[]
             <RowTools what="bullet" i={i} n={bullets.length} hidden={b.hidden}
               extra={b.text.trim().length > 10 && (
                 <IconBtn label="Suggest stronger versions" active={suggesting === b.id} onClick={() => setSuggesting(suggesting === b.id ? null : b.id)}>
-                  <Sparkles className="size-3.5" />
+                  <PenLine className="size-3.5" />
                 </IconBtn>
               )}
               onMove={(to) => onChange(move(bullets, i, to))}

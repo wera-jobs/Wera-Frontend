@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  breakScoreTies,
   capitalize, compact, jobMeta, minutesUntil, money, payText, pct, prettyReason, relTime, runDuration, shortLocation, stepId, toYou, verdictOf,
 } from './format';
 
@@ -120,5 +121,15 @@ describe('pay', () => {
     expect(payText(job(25, 31, 'hour'), true)).toBe('$25 – $31/hr');
     expect(jobMeta({ location_summary: 'Austin, TX', location_raw: 'Austin, TX', work_mode: 'remote', seniority: 'mid', years_required: 3, ...job(120000, 150000) }))
       .toBe('Austin, TX · Remote · Mid · 3+ yrs · $120K – $150K');
+  });
+});
+
+describe('breakScoreTies (#375)', () => {
+  const j = (id: number, fit_score: number | null, have: number, miss: number) => ({
+    id, fit_score, skills_matched: Array.from({ length: have }, (_, i) => `s${i}`), skills_missing: Array.from({ length: miss }, (_, i) => `m${i}`),
+  });
+  it('puts the job with more of its keywords first among equal scores, and keeps the rest in order', () => {
+    const order = breakScoreTies([j(1, 88, 2, 8), j(2, 88, 9, 1), j(3, 80, 1, 9), j(4, 62, 0, 0), j(5, 62, 3, 3), j(6, null, 9, 0)]);
+    expect(order.map((x) => x.id)).toEqual([2, 1, 3, 5, 4, 6]);
   });
 });

@@ -3,7 +3,7 @@
 // job and the tracker. The user copies or opens them in their mail app;
 // Wera never sends anything.
 import { useState } from 'react';
-import { Copy, Mail, Sparkles } from 'lucide-react';
+import { Copy, Mail } from 'lucide-react';
 import clsx from 'clsx';
 import { errorMessage } from '../api/client';
 import { useEmailDraft, type EmailKind } from '../api/hooks';
@@ -61,7 +61,7 @@ export function EmailDrafts({ job }: { job: JobDetail }) {
   return (
     <div>
       <span className="mb-1 flex items-center gap-1.5 text-[11px] text-muted">
-        <Sparkles className="size-3.5 text-accent" /> Email drafts
+        <Mail className="size-3.5 text-accent" /> Email drafts
       </span>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Draft an email">
         {KINDS.map(([k, label]) => (

@@ -138,7 +138,7 @@ export default function CommunityPage() {
                     <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-medium text-muted">Example</span>
                   )}
                 </div>
-                <h2 className="font-serif text-xl leading-snug font-semibold text-text transition-colors group-hover:text-accent">
+                <h2 className="text-xl leading-snug font-semibold tracking-tight text-text transition-colors group-hover:text-accent">
                   {p.title}
                 </h2>
                 <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{p.excerpt.replace(/[#*`]/g, '')}</p>

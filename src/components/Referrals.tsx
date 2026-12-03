@@ -3,7 +3,7 @@
 // LinkedIn), plus role-tailored outreach templates and AI connection notes.
 import { useState } from 'react';
 import clsx from 'clsx';
-import { Copy, ExternalLink, FileText, Sparkles } from 'lucide-react';
+import { Copy, ExternalLink, FileText, PenLine } from 'lucide-react';
 import { api, errorMessage } from '../api/client';
 import { useApplicant } from '../api/extension';
 import { CONTACT_ROLES, referralQuestion, referralSearches, referralTemplate, type ContactRole } from '../lib/referrals';
@@ -102,7 +102,7 @@ export function Referrals({ jobId, company, title }: { jobId: number; company: s
                 onClick={() => void draft()}
                 className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-[11px] font-medium text-muted hover:border-accent/40 hover:text-text disabled:opacity-60"
               >
-                <Sparkles className="size-3 text-accent" /> {busy ? 'Writing…' : 'Personalize with AI'}
+                <PenLine className="size-3 text-accent" /> {busy ? 'Writing…' : 'Personalize note'}
               </button>
               <span className={`ml-auto text-[11px] ${note.length > 300 ? 'text-bad' : 'text-faint'}`}>{note.length}/300</span>
             </div>
@@ -115,7 +115,7 @@ export function Referrals({ jobId, company, title }: { jobId: number; company: s
               onClick={() => void draft()}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-text hover:border-accent/40 disabled:opacity-60"
             >
-              <Sparkles className="size-3.5 text-accent" /> {busy ? 'Writing…' : 'Draft a note to send'}
+              <PenLine className="size-3.5 text-accent" /> {busy ? 'Writing…' : 'Draft a note to send'}
             </button>
             <button
               type="button"
