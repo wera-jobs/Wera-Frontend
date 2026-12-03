@@ -24,6 +24,8 @@ import { DifficultyPill } from '../components/interview/bits';
 import { tagLabel } from '../components/interview/text';
 import { upNext, type Next } from '../components/interview/next';
 import { errorMessage } from '../api/client';
+import { useDebugProjects } from '../api/debug';
+import { DebugList } from '../components/interview/DebugList';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 const DIFFS: { value: Difficulty | ''; label: string }[] = [
@@ -330,9 +332,11 @@ function Simulations({ sims, track, onOpen }: { sims: ScenarioCard[]; track: Tra
   );
 }
 
-/** The two ways to practice, one at a time. */
-function PracticeTabs({ tab, onTab, rounds, sims }: { tab: 'rounds' | 'sims'; onTab: (t: 'rounds' | 'sims') => void; rounds: number; sims: number }) {
-  const item = (id: 'rounds' | 'sims', label: string, n: number) => (
+/** The ways to practice, shown one at a time. */
+type PracticeTab = 'rounds' | 'sims' | 'debug';
+
+function PracticeTabs({ tab, onTab, rounds, sims, debug }: { tab: PracticeTab; onTab: (t: PracticeTab) => void; rounds: number; sims: number; debug: number }) {
+  const item = (id: PracticeTab, label: string, n: number) => (
     <button role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} onClick={() => onTab(id)}
       className={clsx('-mb-px inline-flex items-center gap-2 border-b-2 px-1 py-2.5 text-sm font-medium transition-colors duration-150',
         tab === id ? 'border-accent text-text' : 'border-transparent text-muted hover:text-text')}>
@@ -344,6 +348,7 @@ function PracticeTabs({ tab, onTab, rounds, sims }: { tab: 'rounds' | 'sims'; on
     <div role="tablist" aria-label="Practice" className="flex gap-6 border-b border-border">
       {item('rounds', 'Question rounds', rounds)}
       {item('sims', 'Work simulations', sims)}
+      {item('debug', 'Debug a codebase', debug)}
     </div>
   );
 }
@@ -354,6 +359,7 @@ export default function InterviewPage() {
   const tracks = useTracks();
   const domains = useDomains();
   const sims = useScenarios();
+  const debugCount = useDebugProjects().data?.projects.length ?? 0;
   const start = useStartQuiz();
   const [quiz, setQuiz] = useState<Question[] | null>(null);
 
@@ -396,7 +402,8 @@ export default function InterviewPage() {
       <h1 className="text-[28px] leading-tight font-semibold">Interview prep</h1>
     </header>
   );
-  const tab = sp.get('tab') === 'sims' ? 'sims' : 'rounds';
+  const tabParam = sp.get('tab');
+  const tab: PracticeTab = tabParam === 'sims' || tabParam === 'debug' ? tabParam : 'rounds';
 
   if (sim) {
     return (
@@ -449,9 +456,9 @@ export default function InterviewPage() {
       {start.isError ? <p role="alert" className="text-sm text-bad">{errorMessage(start.error, 'Could not start a round. Check your connection and try again.')}</p>
         : quiz && !quiz.length && <p role="status" className="text-sm text-muted">No questions match that choice yet. Try another difficulty or stack.</p>}
       <section id="practice" aria-label="Practice" className="scroll-mt-16 space-y-4">
-        <PracticeTabs tab={tab} onTab={(t) => setParam('tab', t === 'rounds' ? null : t)} rounds={track.domains.length} sims={mineSims} />
+        <PracticeTabs tab={tab} onTab={(t) => setParam('tab', t === 'rounds' ? null : t)} rounds={track.domains.length} sims={mineSims} debug={debugCount} />
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-          {tab === 'rounds'
+          {tab === 'debug' ? <DebugList /> : tab === 'rounds'
             ? <Rounds key={track.id} track={track} domains={d} practice={domains.data?.practice} starting={start.isPending} onStart={startRound} />
             : sims.isLoading ? <Skeleton className="h-56 w-full" /> : <Simulations sims={s} track={track} onOpen={(id) => setParam('sim', id)} />}
         </div>

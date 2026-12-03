@@ -8,6 +8,7 @@ import { useUpdateApplication } from '../api/hooks';
 import type { AppStatus, DeepAnalysis, JobDetail } from '../api/types';
 import { absTime, payText, prettyReason, relTime, toYou, verdictLabel, verdictOf } from '../lib/format';
 import { ApplicationDetails } from './ApplicationDetails';
+import { Quoted } from './Quoted';
 import { FitEvidence } from './FitEvidence';
 import { Badge } from './Badge';
 import { AddedBadge, AutofilledBadge, CategoryChips, SponsorshipBadge, WorkModeBadge } from './JobBadges';
@@ -41,7 +42,7 @@ function BulletList({ items, dot }: { items: string[]; dot: string }) {
       {items.map((w, i) => (
         <li key={i} className="flex gap-2 text-xs leading-relaxed text-muted">
           <span className={clsx('mt-1.5 size-1 shrink-0 rounded-full', dot)} />
-          {w}
+          <span><Quoted text={w} /></span>
         </li>
       ))}
     </ul>
@@ -71,7 +72,7 @@ function DeepSection({ deep }: { deep: DeepAnalysis }) {
             <ul className="space-y-2">
               {deep.raw.gaps.map((g, i) => (
                 <li key={i} className="rounded-lg border border-warn/20 bg-warn/5 p-2.5">
-                  <div className="text-xs font-medium text-text">{g.gap}</div>
+                  <div className="text-xs font-medium text-text"><Quoted text={g.gap} /></div>
                   <div className="mt-1 text-xs leading-relaxed text-muted">{g.address}</div>
                 </li>
               ))}
@@ -149,7 +150,7 @@ export function Insights({ job, scoring }: { job: JobDetail; scoring: boolean })
             <ScoreRing score={job.fit_score} size="lg" />
             <div className="min-w-0">
               <div className="text-sm font-semibold text-text">{verdictLabel[verdict]}</div>
-              {job.reason && <p className="mt-1 text-xs leading-relaxed text-muted">{toYou(job.reason)}</p>}
+              {job.reason && <p className="mt-1 text-xs leading-relaxed text-muted"><Quoted text={toYou(job.reason)} /></p>}
             </div>
           </div>
           <FitEvidence job={job} />
