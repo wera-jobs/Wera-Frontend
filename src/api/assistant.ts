@@ -120,7 +120,7 @@ export async function askAssistant(
       if (event === 'thread') handlers.onThread?.(parsed as unknown as { thread_id: number; title: string; job_id: number | null });
       else if (event === 'delta') handlers.onDelta?.(typeof parsed.text === 'string' ? parsed.text : '');
       else if (event === 'done') done = parsed as unknown as AskResult;
-      else if (event === 'error') throw new ApiError(502, typeof parsed.error === 'string' ? parsed.error : 'The AI service did not answer; try again');
+      else if (event === 'error') throw new ApiError(502, typeof parsed.error === 'string' ? parsed.error : 'Wera could not answer just now; try again');
     }
     if (end) break;
   }

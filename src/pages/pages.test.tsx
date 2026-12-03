@@ -1,4 +1,5 @@
 // Page-level tests: each page renders real API fixtures and its main
+import { breakScoreTies } from '../lib/format';
 // interaction works. Network calls go to stubApi (src/test/fixtures.ts).
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -49,11 +50,11 @@ describe('TodayPage', () => {
     expect(screen.getByText(/matches to review/)).toBeInTheDocument();
   });
 
-  it('shows grading progress while the AI grades a new user\'s matches', async () => {
+  it('shows scoring progress while a new user\'s matches are scored', async () => {
     const estimated = fixtures.today.jobs.slice(0, 3).map((j) => ({ ...j, fit_score: null, estimated_score: 70 }));
     stubApi({ 'GET /api/today': () => ({ count: 3, jobs: estimated, pending: 120, ungraded: 80 }) });
     renderApp(<TodayPage />);
-    expect(await screen.findByText('The AI is grading your matches')).toBeInTheDocument();
+    expect(await screen.findByText('Scoring your new matches')).toBeInTheDocument();
     expect(screen.getByText(/80 to go/)).toBeInTheDocument();
     expect(screen.getByText(/\(3 estimated\)/)).toBeInTheDocument();
   });
@@ -63,8 +64,8 @@ describe('TodayPage', () => {
     stubApi({ 'GET /api/today': () => ({ count: 3, jobs: estimated, pending: 120, ungraded: 0 }) });
     renderApp(<TodayPage />);
     expect(await screen.findByText(/\(3 estimated\)/)).toBeInTheDocument();
-    expect(screen.queryByText('The AI is grading your matches')).toBeNull();
-    expect(screen.getAllByLabelText(/Estimated fit 70/)[0]).toHaveAttribute('title', expect.stringContaining('quick AI grade'));
+    expect(screen.queryByText('Scoring your new matches')).toBeNull();
+    expect(screen.getAllByLabelText(/Estimated fit 70/)[0]).toHaveAttribute('title', expect.stringContaining('quick estimate'));
   });
 });
 
@@ -143,7 +144,9 @@ describe('JobsPage keyboard', () => {
   it('j and k move the selection; Enter opens the job', async () => {
     stubApi();
     renderApp(<JobsPage />, { path: '/jobs', route: '/jobs' });
-    const first = fixtures.jobs.jobs[0];
+    // Shown best first, ties broken by keyword coverage.
+    const shown = breakScoreTies(fixtures.jobs.jobs);
+    const first = shown[0];
     await screen.findAllByText(first.title);
     // Real keydown events on window, as the page listens there.
     fireEvent.keyDown(window, { key: 'j' });
@@ -151,7 +154,7 @@ describe('JobsPage keyboard', () => {
     fireEvent.keyDown(window, { key: 'k' });
     fireEvent.keyDown(window, { key: 'Enter' });
     // j, j, k lands on the second job.
-    const second = fixtures.jobs.jobs[1];
+    const second = shown[1];
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByRole('heading', { name: second.title })).toBeInTheDocument();
   });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LoaderCircle, Sparkles, X } from 'lucide-react';
+import { LoaderCircle, PenLine, X } from 'lucide-react';
 import { errorMessage } from '../api/client';
 import { suggestBullet } from '../api/resumes';
 
@@ -35,7 +35,7 @@ export function BulletSuggest({ text, role, jobId, onPick, onClose }: {
   return (
     <div className="anim-rise mt-1 ml-4 rounded-lg border border-accent/25 bg-accent/[0.05] p-2" role="region" aria-label="Suggested rewrites">
       <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-accent">
-        <Sparkles className="size-3" /> Stronger versions
+        <PenLine className="size-3" /> Stronger versions
         <button type="button" onClick={onClose} aria-label="Close suggestions" className="ml-auto rounded p-0.5 text-faint hover:text-text"><X className="size-3" /></button>
       </div>
       {state.loading ? (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Download, LoaderCircle, PenLine, RefreshCw, Sparkles } from 'lucide-react';
+import { Copy, Download, LoaderCircle, PenLine, RefreshCw } from 'lucide-react';
 import { useMe } from '../api/auth';
 import { downloadFile, errorMessage } from '../api/client';
 import { ErrorState } from './States';
@@ -47,7 +47,7 @@ export function CoverLetterPanel({ job }: { job: JobDetail }) {
           without repeating your resume, and you can edit every word.
         </p>
         <button onClick={generate} className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg hover:bg-accent/85">
-          <Sparkles className="size-4" /> Write my letter
+          <PenLine className="size-4" /> Write my letter
         </button>
         <span className="text-[11px] text-faint">Takes about five seconds.</span>
       </div>

@@ -16,6 +16,14 @@ const freshToday = { 'GET /api/today': () => ({ ...fixtures.today, jobs: freshJo
 const titles = () => screen.queryAllByRole('button', { name: / at / }).map((b) => b.getAttribute('aria-label'));
 
 describe('Today', () => {
+  it('calls the best of a weak day the best recent match, not a top pick (#375)', async () => {
+    const weak = freshJobs.map((j, i) => ({ ...j, fit_score: 60 - i }));
+    stubApi({ 'GET /api/today': () => ({ ...fixtures.today, jobs: weak }) });
+    renderApp(<TodayPage />);
+    expect(await screen.findByRole('button', { name: `Best recent match: ${top.title} at ${top.company}` })).toBeInTheDocument();
+    expect(screen.queryByText('Top pick')).toBeNull();
+  });
+
   it('shows the top pick and 20 more, then 20 at a time', async () => {
     stubApi(freshToday);
     renderApp(<TodayPage />);

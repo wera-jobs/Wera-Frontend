@@ -8,7 +8,7 @@ import { JobDrawer } from '../components/JobDrawer';
 import { JobRow } from '../components/JobRow';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/States';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
-import { stepId } from '../lib/format';
+import { breakScoreTies, stepId } from '../lib/format';
 import { handOffJob } from '../lib/extension';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { AddJobDialog } from '../components/AddJobDialog';
@@ -49,7 +49,9 @@ export default function JobsPage() {
   );
   const { data, isLoading, error, refetch, isFetching } = useJobs(params);
 
-  const jobs = useMemo(() => data?.jobs ?? [], [data]);
+  // By score, ties go to the job with more of its keywords on your profile (#375).
+  const bestFirst = values.sort === 'score';
+  const jobs = useMemo(() => (bestFirst ? breakScoreTies(data?.jobs ?? []) : (data?.jobs ?? [])), [data, bestFirst]);
   const drawerId = Number(searchParams.get('job') ?? routeId ?? '') || null;
 
   const [adding, setAdding] = useState(false);

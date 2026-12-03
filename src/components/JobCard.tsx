@@ -4,6 +4,7 @@ import { ScoreRing } from './ScoreRing';
 import { Link } from 'react-router-dom';
 import { CompanyLogo } from './CompanyLogo';
 import { Badge } from './Badge';
+import { MatchLine } from './FitEvidence';
 import { AutofilledBadge, CategoryChips, EarlyBadge, OldPostingBadge, PostedAge, StatusPill } from './JobBadges';
 import { jobMeta, payText, prettyReason, toYou, verdictLabel, verdictOf } from '../lib/format';
 import type { AppStatus, Job } from '../api/types';
@@ -126,9 +127,9 @@ export function JobCard({
               Not a match: {prettyReason(job.exclude_reason)}
               {job.exclude_evidence ? ` (${job.exclude_evidence})` : ''}
             </p>
-          ) : job.reason ? (
-            <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">{toYou(job.reason)}</p>
-          ) : null}
+          ) : (
+            <MatchLine job={job} fallback={job.reason ? toYou(job.reason) : null} className="mt-2.5" />
+          )}
           <div className="mt-2.5 flex min-h-6 flex-wrap items-end justify-between gap-2">
             <CategoryChips cats={job.matched_categories} />
             {quickActions && (

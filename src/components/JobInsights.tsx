@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { Ban } from 'lucide-react';
 import { useUpdateApplication } from '../api/hooks';
 import type { AppStatus, DeepAnalysis, JobDetail } from '../api/types';
-import { absTime, compact, money, payText, prettyReason, relTime, toYou, verdictLabel, verdictOf } from '../lib/format';
+import { absTime, payText, prettyReason, relTime, toYou, verdictLabel, verdictOf } from '../lib/format';
 import { ApplicationDetails } from './ApplicationDetails';
 import { FitEvidence } from './FitEvidence';
 import { Badge } from './Badge';
@@ -91,9 +91,6 @@ function DeepSection({ deep }: { deep: DeepAnalysis }) {
           </div>
         )}
       </div>
-      <div className="mt-3 font-mono text-[10px] text-faint">
-        {deep.model} · {compact(deep.prompt_tokens)} in · {money(deep.cost_usd)}
-      </div>
     </Section>
   );
 }
@@ -129,14 +126,14 @@ export function Insights({ job, scoring }: { job: JobDetail; scoring: boolean })
           <ScoreRing score={null} estimate={job.estimated_score} ai={job.estimate_ai} size="lg" />
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold text-text">
-              {scoring ? 'Scoring this job…' : job.estimate_ai ? 'AI estimate' : 'Estimated match'}
+              {scoring ? 'Scoring this job…' : job.estimate_ai ? 'Quick estimate' : 'Estimated match'}
             </div>
             <p className="mt-1 text-xs leading-relaxed text-muted">
               {scoring
                 ? 'Reading the posting against your profile. This takes a couple of seconds.'
                 : job.estimate_ai
-                  ? 'A quick grade by the AI from your profile. The full score, with its reason, comes in a later pass.'
-                  : 'Estimated from your profile. The AI score arrives with the next scoring pass.'}
+                  ? 'A quick estimate from your profile. The full score, with the keywords behind it, comes in a later pass.'
+                  : 'Estimated from your profile. The full score comes with the next scoring pass.'}
             </p>
             {scoring && (
               <div className="mt-3 space-y-1.5">

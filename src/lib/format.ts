@@ -244,3 +244,25 @@ export function payText(job: Pick<Job, 'pay_min' | 'pay_max' | 'pay_currency' | 
   const per = job.pay_period === 'hour' ? (short ? '/hr' : ' an hour') : short ? '' : ' a year';
   return `${hi ? `${lo} – ${hi}` : lo}${per}`;
 }
+
+/** Share of the posting's keywords the user has (0..1), or null when the score has no keyword data. */
+export function keywordShare(job: { skills_matched?: string[] | null; skills_missing?: string[] | null }): number | null {
+  const have = job.skills_matched?.length ?? 0;
+  const total = have + (job.skills_missing?.length ?? 0);
+  return total ? have / total : null;
+}
+
+/**
+ * The score's order with ties broken by keyword coverage (#375): the scorer
+ * rates in coarse steps, so many jobs share a score, and the one whose
+ * keywords you have more of goes first. Stable otherwise.
+ */
+export function breakScoreTies<T extends { fit_score: number | null; skills_matched?: string[] | null; skills_missing?: string[] | null }>(jobs: T[]): T[] {
+  return jobs
+    .map((j, i) => ({ j, i }))
+    .sort((a, b) => {
+      if (a.j.fit_score == null || a.j.fit_score !== b.j.fit_score) return a.i - b.i;
+      return (keywordShare(b.j) ?? -1) - (keywordShare(a.j) ?? -1) || a.i - b.i;
+    })
+    .map(({ j }) => j);
+}

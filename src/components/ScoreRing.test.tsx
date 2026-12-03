@@ -20,6 +20,6 @@ describe('ScoreRing roles', () => {
 
   it('labels an estimate as an image', () => {
     render(<ScoreRing score={null} estimate={70} />);
-    expect(screen.getByRole('img', { name: 'Estimated fit 70, full AI score pending' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Estimated fit 70, full score pending' })).toBeInTheDocument();
   });
 });
