@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError, failureMessage, UNAUTHORIZED_EVENT } from './client';
 
 /** The data an answer can rest on, as the answer names it ("[resume]"). */
@@ -37,11 +37,26 @@ export interface AssistantThreads {
   enabled?: boolean;
 }
 
+const threadsQuery = (jobId?: number) => ({
+  queryKey: ['assistant', 'threads', jobId ?? null],
+  queryFn: () => api<AssistantThreads>(`/api/assistant/threads${jobId ? `?job_id=${jobId}` : ''}`),
+});
+
 export function useAssistantThreads(jobId?: number) {
-  return useQuery({
-    queryKey: ['assistant', 'threads', jobId ?? null],
-    queryFn: () => api<AssistantThreads>(`/api/assistant/threads${jobId ? `?job_id=${jobId}` : ''}`),
-  });
+  return useQuery(threadsQuery(jobId));
+}
+
+/**
+ * Gets Ask Wera ready before it is opened: the conversation list, and a
+ * warm-up that has the server send the user's data to the model ahead of
+ * the first question, so the first answer starts sooner. The server calls
+ * the model at most once every ten minutes per user.
+ */
+export function prefetchAssistant(qc: QueryClient) {
+  return Promise.all([
+    qc.prefetchQuery({ ...threadsQuery(), staleTime: 60_000 }),
+    api<void>('/api/assistant/warm', { method: 'POST' }).catch(() => undefined),
+  ]);
 }
 
 export function useAssistantThread(id: number | null) {
