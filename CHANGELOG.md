@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.40.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.39.0...wera-frontend-v0.40.0) (2026-12-03)
+
+
+### Features
+
+* **ask:** make Ask Wera look and work like a chat assistant ([a8322b8](https://github.com/wera-jobs/Wera-Frontend/commit/a8322b8254fcf68efef3003e1d35bae27ad49098)), closes [#376](https://github.com/wera-jobs/Wera-Frontend/issues/376)
+* **auth:** add Continue with Google to sign-in and sign-up, coming soon for now ([f74857f](https://github.com/wera-jobs/Wera-Frontend/commit/f74857f95ce3fb6cc15a3bb923ec15ba9206f634)), closes [#379](https://github.com/wera-jobs/Wera-Frontend/issues/379)
+* **interview:** add the debug-a-codebase practice ([8a9d228](https://github.com/wera-jobs/Wera-Frontend/commit/8a9d228212b636ac7f427a6931edb580abc34308))
+* **job:** set the posting's quoted words apart in reasons and deep reviews ([9a68847](https://github.com/wera-jobs/Wera-Frontend/commit/9a68847a5b82c9cc8330955e184d7a01007b6cf7)), closes [#375](https://github.com/wera-jobs/Wera-Frontend/issues/375)
+* **job:** show keywords and the posting's requirements instead of AI fit bars ([0cc6b46](https://github.com/wera-jobs/Wera-Frontend/commit/0cc6b46a5427ed41f8a8c5e4d60ef3db1ffbcb5a)), closes [#374](https://github.com/wera-jobs/Wera-Frontend/issues/374)
+* **ui:** replace AI prose and sparkles with evidence on cards, break score ties by keywords ([6c2f2d1](https://github.com/wera-jobs/Wera-Frontend/commit/6c2f2d1f14d509c904192d7d7f1d3e102784c94a)), closes [#375](https://github.com/wera-jobs/Wera-Frontend/issues/375)
+
+
+### Bug Fixes
+
+* **interview:** describe the debugging rounds without naming a company ([d0fd454](https://github.com/wera-jobs/Wera-Frontend/commit/d0fd45448b59f056376f57931fa1c7e3fbe95609))
+* **interview:** open the README first in the debugging workspace ([3fd55f3](https://github.com/wera-jobs/Wera-Frontend/commit/3fd55f39e5423b602b3ff65177173869c25d3eb7))
+* **tracker:** keep card pills on one line inside their borders ([4acd3ef](https://github.com/wera-jobs/Wera-Frontend/commit/4acd3ef0e85e28d394925fa25cc15ebc9e35723e)), closes [#377](https://github.com/wera-jobs/Wera-Frontend/issues/377)
+* **ui:** cut long keyword chips on job cards ([0d34f95](https://github.com/wera-jobs/Wera-Frontend/commit/0d34f95e7d8223e235e44a30d22c9abccc8b22bc))
+* **ui:** use Geist everywhere instead of serif headings on the landing page and Community ([9aea392](https://github.com/wera-jobs/Wera-Frontend/commit/9aea3926a47af7eae75c50811b8fe9cbf64cbded)), closes [#378](https://github.com/wera-jobs/Wera-Frontend/issues/378)
+
 ## [0.39.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.38.0...wera-frontend-v0.39.0) (2026-11-28)
 
 
