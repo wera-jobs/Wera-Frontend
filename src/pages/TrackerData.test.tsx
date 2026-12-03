@@ -76,11 +76,14 @@ describe('tracker data', () => {
     const applied = await screen.findByRole('region', { name: 'Applied' });
     const card = (title: string) => within(applied).getByRole('group', { name: new RegExp(`^${title}`) });
     await within(applied).findByText('Waiting Role');
-    expect(within(card('Waiting Role')).getByText(/20d no reply/)).toBeInTheDocument();
+    expect(within(card('Waiting Role')).getByText(/No reply 20d/)).toBeInTheDocument();
     expect(within(card('Waiting Role')).getByText('applied 20d ago')).toBeInTheDocument();
+    // Pill text never wraps inside its border on a narrow column (#377).
+    expect(within(card('Waiting Role')).getByText(/No reply 20d/).className).toContain('whitespace-nowrap');
+    expect(within(card('Waiting Role')).getByText('applied 20d ago').className).toContain('whitespace-nowrap');
     // Found long ago but applied yesterday; and one with a next step planned.
-    expect(within(card('Fresh Role')).queryByText(/no reply/)).toBeNull();
-    expect(within(card('Planned Role')).queryByText(/no reply/)).toBeNull();
+    expect(within(card('Fresh Role')).queryByText(/No reply/)).toBeNull();
+    expect(within(card('Planned Role')).queryByText(/No reply/)).toBeNull();
   });
 
   it('saves the next step, contact and an interview from the job view, and archives', async () => {
