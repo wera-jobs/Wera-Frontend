@@ -72,8 +72,8 @@ export function DebugList() {
   return (
     <div className="space-y-4">
       <p className="text-[13px] text-muted">
-        A small app with six bugs, a ticket from support, and {projects[0]?.minutes ?? 60} minutes to make the tests pass. Like the debugging rounds at
-        Amazon and other companies: an assistant can explain and hint, but it won't write the fix.
+        A small app with six bugs, a ticket from support, and {projects[0]?.minutes ?? 60} minutes to make the tests pass, like the debugging rounds many
+        companies now run. An assistant can explain and hint, but it won't write the fix.
       </p>
       {!runner && <p className="rounded-lg bg-warn/10 px-3 py-2 text-xs text-warn">Running tests is not set up on this server yet.</p>}
       <ul aria-label="Projects" className="space-y-3">
