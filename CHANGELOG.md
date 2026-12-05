@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.42.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.41.0...wera-frontend-v0.42.0) (2026-12-05)
+
+
+### Features
+
+* installable dashboard with device notifications ([ba14347](https://github.com/wera-jobs/Wera-Frontend/commit/ba14347ed0ced24529476e906343fda5515c3f43))
+* **settings:** install Wera as an app and get notices on the device ([3658efd](https://github.com/wera-jobs/Wera-Frontend/commit/3658efd5f14309fba1497245ac276ec8899a21b9)), closes [#193](https://github.com/wera-jobs/Wera-Frontend/issues/193)
+
+
+### Bug Fixes
+
+* **deps:** bump the production group across 1 directory with 4 updates ([c981c4a](https://github.com/wera-jobs/Wera-Frontend/commit/c981c4af0b4a87f6071e891e893ec2958862157a))
+* **deps:** bump the production group across 1 directory with 4 updates ([fd85cd1](https://github.com/wera-jobs/Wera-Frontend/commit/fd85cd118a58cf2830370c8b780fdfcda15e0d9b))
+
+
+### Documentation
+
+* **landing:** Wera now checks more than 8,000 companies ([0edae7f](https://github.com/wera-jobs/Wera-Frontend/commit/0edae7fbd9c2807c50edc52d74ea957e24e8e98c))
+* more than 8,000 companies ([0d12dbf](https://github.com/wera-jobs/Wera-Frontend/commit/0d12dbf960c821376e7b0b4373c1017770936723))
+
 ## [0.41.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.40.0...wera-frontend-v0.41.0) (2026-12-03)
 
 
