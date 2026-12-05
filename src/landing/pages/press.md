@@ -2,7 +2,7 @@ For interviews, data questions and anything else, write to [jessechumo@gmail.com
 
 ## Wera in brief
 
-Wera is a job search service for students, new grads and international talent. It checks the career pages of more than 5,000 companies several times a day, scores the best matches against each person's resume, and shows which employers file H-1B visas and what they pay, using public US Department of Labor data. Wera is free during its pilot and is based in Texas.
+Wera is a job search service for students, new grads and international talent. It checks the career pages of more than 8,000 companies several times a day, scores the best matches against each person's resume, and shows which employers file H-1B visas and what they pay, using public US Department of Labor data. Wera is free during its pilot and is based in Texas.
 
 ## Logos
 
