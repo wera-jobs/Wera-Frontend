@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.41.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.40.0...wera-frontend-v0.41.0) (2026-12-03)
+
+
+### Features
+
+* **ask:** get Ask Wera ready before it is opened ([5632346](https://github.com/wera-jobs/Wera-Frontend/commit/5632346a060a714af6d94bd775c28b5df26fd8f8))
+* **debug:** show README as a readme, readable code colours, folders and save state ([dd112eb](https://github.com/wera-jobs/Wera-Frontend/commit/dd112eb61c0a576fb3e69bfb9a67afe8edc5880e))
+
+
+### Bug Fixes
+
+* **cards:** keep keywords and sponsorship off the job card cover ([efebfa7](https://github.com/wera-jobs/Wera-Frontend/commit/efebfa7059bd18b209954fe07168a04f07ab605c))
+
 ## [0.40.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.39.0...wera-frontend-v0.40.0) (2026-12-03)
 
 
