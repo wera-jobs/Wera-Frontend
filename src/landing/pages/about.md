@@ -1,6 +1,6 @@
 Wera is Swahili slang for a job. It is also a service that does the slow part of a job search for you.
 
-Several times a day, Wera checks the career pages of more than 5,000 companies, from AI labs and banks to hospitals and schools. It drops the jobs you cannot apply to, ranks the rest against your resume, and scores your best matches with the reasons. For each employer, it shows what the posting says about visas and what the company has filed with the US Department of Labor.
+Several times a day, Wera checks the career pages of more than 8,000 companies, from AI labs and banks to hospitals and schools. It drops the jobs you cannot apply to, ranks the rest against your resume, and scores your best matches with the reasons. For each employer, it shows what the posting says about visas and what the company has filed with the US Department of Labor.
 
 When a job is worth applying to, Wera helps you get the application right: a resume tailored to that posting, a cover letter, practice questions for the interview, and a Chrome extension that fills in the form while you check every answer.
 

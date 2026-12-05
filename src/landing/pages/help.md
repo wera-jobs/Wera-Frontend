@@ -16,7 +16,7 @@ No, but it helps. Without one, describe yourself in the second step and Wera dra
 
 ### Where do the jobs come from?
 
-From the public career pages of more than 5,000 companies, on job boards such as Greenhouse, Lever, Ashby and Workday. Wera checks them several times a day.
+From the public career pages of more than 8,000 companies, on job boards such as Greenhouse, Lever, Ashby and Workday. Wera checks them several times a day.
 
 ### Why do some jobs have no score?
 
