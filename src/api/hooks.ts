@@ -661,3 +661,25 @@ export function useEmailDraft() {
       }),
   });
 }
+
+/** Web Push: the server's key (empty when not set up) and the user's devices (#193). */
+export interface PushInfo {
+  vapid_public_key: string;
+  subscriptions: { id: number; endpoint: string; device: string }[];
+}
+
+export function usePushInfo() {
+  return useQuery({ queryKey: ['push'], queryFn: () => api<PushInfo>('/api/push') });
+}
+
+/** Saves this device's push subscription, or removes one by its endpoint. */
+export function usePushDevice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { subscribe: PushSubscriptionJSON; device: string } | { unsubscribe: string }) =>
+      'subscribe' in v
+        ? api<void>('/api/push/subscribe', { method: 'POST', body: JSON.stringify({ ...v.subscribe, device: v.device }) })
+        : api<void>('/api/push/subscribe', { method: 'DELETE', body: JSON.stringify({ endpoint: v.unsubscribe }) }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['push'] }),
+  });
+}
