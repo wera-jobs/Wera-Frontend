@@ -1,5 +1,6 @@
 import { ImportApplications } from '../components/ImportApplications';
 import { EmailRepliesSettings } from '../components/EmailReplies';
+import { DeviceNotifications } from '../components/DeviceNotifications';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router-dom';
@@ -456,7 +457,8 @@ export default function SettingsPage() {
             ]}
           />
         </Row>
-        <Row label="Strong match alerts" hint="A note in the bell when new jobs score at or above your bar.">
+        <DeviceNotifications />
+        <Row label="Strong match alerts" hint="A note in the bell (and on your devices) when new jobs score at or above your bar.">
           <Switch label="Strong match alerts" checked={n.strong_matches} onChange={(v) => setN({ strong_matches: v })} />
         </Row>
         <Row label="Strong match score" hint="The fit score that counts as strong.">

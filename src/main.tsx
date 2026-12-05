@@ -27,12 +27,15 @@ import JobsPage from './pages/JobsPage';
 import { reloadForNewVersion } from './lib/lazyPage';
 import './index.css';
 import { PageTracker } from './lib/analytics';
+import { registerServiceWorker } from './lib/pwa';
 
 // A deploy replaced code this tab still links to (a page's shared chunk or
 // stylesheet): load the new version rather than break.
 window.addEventListener('vite:preloadError', (e) => {
   if (reloadForNewVersion()) e.preventDefault();
 });
+
+registerServiceWorker();
 
 const queryClient = new QueryClient({
   // Every change here tells the Chrome extension (if installed) to refresh.
