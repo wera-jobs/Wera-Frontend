@@ -206,6 +206,12 @@ export interface JobList {
   pending?: number;
   /** Today only: of those, the ones without an AI quick grade yet. */
   ungraded?: number;
+  /** Today only: ungraded jobs that already have facts ready to grade. */
+  ready_to_grade?: number;
+  /** Today only: true while a scoring run is actively in progress. */
+  grading_active?: boolean;
+  /** Today only: RFC3339 timestamp of the next scheduled scoring pass. */
+  next_pass_at?: string;
 }
 
 export interface DayCount {

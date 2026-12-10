@@ -10,7 +10,8 @@ import TodayPage from './TodayPage';
 const jobs = fixtures.today.jobs;
 const top = jobs[0];
 // The fixture's top pick, posted days ago whatever today's date: a posting up for months is not the top pick.
-const freshTop = { ...top, posted_at: new Date(Date.now() - 3 * 86_400_000).toISOString() };
+const freshAgo = new Date(Date.now() - 3 * 86_400_000).toISOString();
+const freshTop = { ...top, posted_at: freshAgo, first_seen_at: freshAgo };
 const freshJobs = [freshTop, ...jobs.slice(1)];
 const freshToday = { 'GET /api/today': () => ({ ...fixtures.today, jobs: freshJobs }) };
 const titles = () => screen.queryAllByRole('button', { name: / at / }).map((b) => b.getAttribute('aria-label'));
@@ -39,7 +40,7 @@ describe('Today', () => {
   it('picks a fresh job over one up for months', async () => {
     const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
     const old = { ...top, posted_at: ago(100) };
-    const fresh = { ...jobs[1], posted_at: ago(3) };
+    const fresh = { ...jobs[1], posted_at: ago(3), first_seen_at: ago(3) };
     stubApi({ 'GET /api/today': () => ({ ...fixtures.today, jobs: [old, fresh, ...jobs.slice(2)] }) });
     renderApp(<TodayPage />);
     expect(await screen.findByRole('button', { name: `Top pick: ${jobs[1].title} at ${jobs[1].company}` })).toBeInTheDocument();
@@ -49,7 +50,7 @@ describe('Today', () => {
   it('says why when the top pick scores lower than an older posting below it', async () => {
     const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
     const old = { ...top, fit_score: 90, posted_at: ago(100) };
-    const fresh = { ...jobs[1], fit_score: 62, posted_at: ago(3) };
+    const fresh = { ...jobs[1], fit_score: 62, posted_at: ago(3), first_seen_at: ago(3) };
     stubApi({ 'GET /api/today': () => ({ ...fixtures.today, jobs: [old, fresh] }) });
     renderApp(<TodayPage />);
     expect(await screen.findByText(/Best fit among postings from the last 60 days: a higher score below is on older postings/)).toBeInTheDocument();
