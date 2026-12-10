@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ban, Bookmark, BookmarkCheck, ExternalLink, LoaderCircle, Sun, Target, X } from 'lucide-react';
+import { Ban, Bookmark, BookmarkCheck, Clock, ExternalLink, LoaderCircle, Sun, Target, X } from 'lucide-react';
 import { useLatestRun, useStats, useStatusWithUndo, useToday } from '../api/hooks';
 import { useProfile } from '../api/profile';
 import type { AppStatus, Job } from '../api/types';
@@ -16,6 +16,18 @@ import { EmptyState, ErrorState, SkeletonRows } from '../components/States';
 import { daysUp, jobMeta, relTime, stepId } from '../lib/format';
 import { useWeeklyGoal } from '../lib/goals';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
+
+function formatNextPass(iso?: string): string {
+  if (!iso) return 'on the next scheduled run';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'on the next scheduled run';
+  const now = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  if (sameDay) return `at ${time}`;
+  const day = d.toLocaleDateString([], { weekday: 'short' });
+  return `${day} at ${time}`;
+}
 
 /** How many jobs Today shows at first, and how many more each "Show more" adds. */
 const PAGE = 20;
@@ -200,19 +212,40 @@ export default function TodayPage() {
         </Link>
       </header>
 
-      {ungraded > 0 && (
-        <div className="anim-rise flex items-center gap-3 rounded-card border border-accent-2/25 bg-accent-2/[0.06] px-4 py-3">
-          <LoaderCircle className="size-4 shrink-0 animate-spin text-accent-2" />
-          <div className="min-w-0 text-xs">
-            <span className="font-medium text-text">Scoring your new matches</span>
-            <span className="text-muted">
-              {' '}
-              · {ungraded.toLocaleString()} to go. The list reorders as scores arrive; open any job to score it
-              right away.
-            </span>
+      {ungraded > 0 && (() => {
+        const active = Boolean(data?.grading_active || justSaved);
+        return (
+          <div className="anim-rise flex items-center gap-3 rounded-card border border-accent-2/25 bg-accent-2/[0.06] px-4 py-3">
+            {active ? (
+              <LoaderCircle className="size-4 shrink-0 animate-spin text-accent-2" aria-label="Scoring in progress" />
+            ) : (
+              <Clock className="size-4 shrink-0 text-accent-2" aria-hidden="true" />
+            )}
+            <div className="min-w-0 text-xs">
+              {active ? (
+                <>
+                  <span className="font-medium text-text">Scoring your new matches</span>
+                  <span className="text-muted">
+                    {' '}
+                    · {ungraded.toLocaleString()} to go. The list reorders as scores arrive; open any job to score it
+                    right away.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-medium text-text">
+                    {ungraded.toLocaleString()} {ungraded === 1 ? 'job still needs' : 'jobs still need'} an AI score.
+                  </span>
+                  <span className="text-muted">
+                    {' '}
+                    The next batch is graded {formatNextPass(data?.next_pass_at)}; open any job to score it now.
+                  </span>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
         <StatTile

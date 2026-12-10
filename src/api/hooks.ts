@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   useMutation,
   useQuery,
@@ -64,20 +65,30 @@ function toQuery(params: object): string {
 }
 
 /**
- * The review queue. It polls every 4s in the 3 minutes after a profile
- * save, while the rematch lands, and every 20s while jobs wait for a score
- * (they can wait all day under the daily score limit), else every 5
- * minutes.
+ * The review queue. Polls every 4s in the 3 minutes after a profile save,
+ * every 20s only while grading is actively running or ungraded is falling,
+ * otherwise every 5 minutes (or right after the next scheduled pass, #402).
  */
 export function useToday(profileUpdatedAt?: string, followed = false) {
+  const prevUngraded = useRef<number | null>(null);
   return useQuery({
     queryKey: followed ? ['today', 'followed'] : ['today'],
     queryFn: () => api<JobList>(followed ? '/api/today?followed=1' : '/api/today'),
+    refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       const justSaved =
         profileUpdatedAt != null && Date.now() - new Date(profileUpdatedAt).getTime() < 3 * 60_000;
       if (justSaved) return 4_000;
-      return (query.state.data?.pending ?? 0) > 0 ? 20_000 : 5 * 60_000;
+      const data = query.state.data;
+      const ungraded = data?.ungraded ?? 0;
+      const falling = prevUngraded.current != null && ungraded < prevUngraded.current;
+      prevUngraded.current = ungraded;
+      if (ungraded > 0 && (data?.grading_active || falling)) return 20_000;
+      if (ungraded > 0 && data?.next_pass_at) {
+        const until = new Date(data.next_pass_at).getTime() - Date.now();
+        if (until > 0 && until < 5 * 60_000) return until + 15_000;
+      }
+      return 5 * 60_000;
     },
   });
 }
@@ -127,16 +138,17 @@ export function useRuns(limit = 10) {
 }
 
 /**
- * Latest run; polls every 5s while a run is in flight (it has no status
- * yet). No runs at all, or a failed request, is not a run in flight.
+ * Latest run; polls every 60s while a run is in flight (it has no status
+ * yet), pausing when the tab is hidden (#402).
  */
 export function useLatestRun() {
   return useQuery({
     queryKey: ['runs', 'latest'],
     queryFn: () => api<RunsList>('/api/runs?limit=1'),
+    refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       const run = query.state.data?.runs[0];
-      return run && run.status == null ? 5_000 : false;
+      return run && run.status == null ? 60_000 : false;
     },
   });
 }
