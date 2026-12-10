@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.1](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.0...wera-frontend-v0.42.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **today:** show next grading pass instead of endless spinner and throttle dashboard polling ([#403](https://github.com/wera-jobs/Wera-Frontend/issues/403)) ([a15b2b3](https://github.com/wera-jobs/Wera-Frontend/commit/a15b2b3e6eef0f7f41a337a36872c94e1724588a))
+
 ## [0.42.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.41.0...wera-frontend-v0.42.0) (2026-12-05)
 
 
