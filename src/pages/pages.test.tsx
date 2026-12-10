@@ -50,13 +50,32 @@ describe('TodayPage', () => {
     expect(screen.getByText(/matches to review/)).toBeInTheDocument();
   });
 
-  it('shows scoring progress while a new user\'s matches are scored', async () => {
+  it('shows scoring progress while grading is actively running', async () => {
     const estimated = fixtures.today.jobs.slice(0, 3).map((j) => ({ ...j, fit_score: null, estimated_score: 70 }));
-    stubApi({ 'GET /api/today': () => ({ count: 3, jobs: estimated, pending: 120, ungraded: 80 }) });
+    stubApi({ 'GET /api/today': () => ({ count: 3, jobs: estimated, pending: 120, ungraded: 80, grading_active: true }) });
     renderApp(<TodayPage />);
     expect(await screen.findByText('Scoring your new matches')).toBeInTheDocument();
+    expect(screen.getByLabelText('Scoring in progress')).toBeInTheDocument();
     expect(screen.getByText(/80 to go/)).toBeInTheDocument();
     expect(screen.getByText(/\(3 estimated\)/)).toBeInTheDocument();
+  });
+
+  it('shows next scheduled pass with no spinner when grading is idle (#401)', async () => {
+    const estimated = fixtures.today.jobs.slice(0, 3).map((j) => ({ ...j, fit_score: null, estimated_score: 70 }));
+    stubApi({
+      'GET /api/today': () => ({
+        count: 3,
+        jobs: estimated,
+        pending: 120,
+        ungraded: 80,
+        grading_active: false,
+        next_pass_at: '2026-12-10T14:00:00Z',
+      }),
+    });
+    renderApp(<TodayPage />);
+    expect(await screen.findByText(/80 jobs still need an AI score/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Scoring in progress')).toBeNull();
+    expect(screen.getByText(/open any job to score it now/i)).toBeInTheDocument();
   });
 
   it('shows no progress once every match is graded, though some wait for a full score', async () => {
