@@ -43,8 +43,8 @@ export default function ConnectExtensionPage() {
   return (
     <main className="grid min-h-svh place-items-center bg-bg px-4">
       <div className="w-full max-w-md space-y-4 rounded-card border border-border bg-surface p-6 text-center">
-        <span className="mx-auto grid place-items-center">
-          {state === 'done' ? <CheckCircle2 className="size-7 text-good" /> : <Puzzle className="size-7 text-muted" />}
+        <span className="mx-auto grid size-11 place-items-center rounded-2xl bg-accent/10">
+          {state === 'done' ? <CheckCircle2 className="size-6 text-good" /> : <Puzzle className="size-6 text-accent" />}
         </span>
         {state === 'done' ? (
           <>

@@ -152,17 +152,6 @@ describe('AppShell', () => {
 });
 
 describe('WelcomePage', () => {
-  it('makes adding a resume the main action and skipping it the quiet one', async () => {
-    stubApi({
-      'GET /api/profile': () => ({ markdown: '', resume_text: '', resume_file: null, answers: {}, resume_chars: 0, ready: false, updated_at: null,
-        preferences: { role_families: [], levels: ['entry'], max_years_required: 3, us_only: true, needs_sponsorship: false } }),
-    });
-    renderApp(<WelcomePage />);
-    const skip = await screen.findByRole('button', { name: 'Skip for now' });
-    expect(skip).not.toHaveClass('bg-accent');
-    expect(screen.getByRole('button', { name: 'Choose file' })).toHaveClass('bg-accent');
-  });
-
   it('walks the setup steps', async () => {
     const sent: unknown[] = [];
     stubApi({

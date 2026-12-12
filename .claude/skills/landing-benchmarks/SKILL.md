@@ -36,7 +36,7 @@ Measured on 2026-12-11 at 1440x900 in light mode with `node scripts/benchmarks.m
 - **A colored word in every heading.** Careerflow highlights "dream job." and "search frustration" in blue. Wera allows one gradient moment per page.
 - **Ornament instead of content.** Examples: decorative blobs around the headline (Huntr), a row of checkmark chips under the hero (Careerflow), everything centered.
 - **Cookie banners over the hero** (Careerflow). Wera's analytics are cookieless. Keep them that way.
-- **A small uppercase label above every heading.** Careerflow and Jobright do it, and Wera's own landing had 10 of them on Dec 11 2026. Our voice guide lists it as the main generated tell.
+- **A small uppercase label above every heading.** Careerflow and Jobright do it. Wera's approved landing has them too, so they stay until the owner decides otherwise.
 
 ## Where Wera already stands out
 
@@ -45,14 +45,14 @@ Measured on 2026-12-11 at 1440x900 in light mode with `node scripts/benchmarks.m
 - **A short page:** 6,346px against 9,000 to 13,000. Keep it short. Add proof, not length.
 - **Color.** No competitor uses a warm accent on paper. It's recognizable, so keep it (see the wera-identity skill).
 
-## Wera's open gaps, Dec 11 2026
+## What the owner decided, Dec 12 2026
 
-These are proposals until the owner approves them. The landing is CEO-approved, so the slop-check skill's approval rule applies.
+The Dec 11 proposal (PR #417) acted on these gaps. The owner's verdict:
+- **The hero: rejected.** Moving the product shot under the headline at full width "made the hero section worse". They want the hero to have character, much like the current one (headline beside the product, the gradient "Skip the noise."), without looking generated. Readable size alone doesn't make a hero.
+- **One dark band: liked** ("the idea of having one dark page was awesome"). Jobs added today on a dark band, in either theme.
+- **Labels over headings:** no verdict yet. Keep them.
 
-- **The hero screenshot can't be read at 1440 wide.**
-- **Every section uses the same formula:** a label, a heading, a paragraph, then a screenshot on the right.
-- **No contrast band.** The whole page sits on one paper color.
-- **A label above every heading.** There are 10 small uppercase mono labels.
+Every landing change is still a proposal first: the slop-check skill's approval rule applies.
 
 ## Measuring again
 
