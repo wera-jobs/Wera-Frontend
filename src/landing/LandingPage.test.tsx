@@ -141,8 +141,6 @@ describe('landing page', () => {
     expect(field).toHaveAttribute('aria-hidden', 'true');
     expect(field?.querySelector('[data-text="Analytics Engineer"]')).not.toBeNull();
     expect(field?.querySelector('[data-text="Orchard AI"]')).not.toBeNull();
-    // The framed product screens belong to the other versions of the hero.
-    expect(screen.queryByRole('tab', { name: 'Tracker' })).not.toBeInTheDocument();
   });
 
   it('leaves the age off once the newest posting is a few hours old', async () => {
@@ -177,7 +175,7 @@ describe('landing page', () => {
     expect(field.querySelector('.hero-field-company')).toBeNull();
   });
 
-  it('lets visitors switch product screens in the framed hero and try the sample employer wage lookup', async () => {
+  it('lets visitors try the sample employer wage lookup', async () => {
     stubApi({
       'GET /api/auth/me': () => new Response('{}', { status: 401 }),
       'GET /api/public/stats': () => ({ companies: 572, industries: 28, open_jobs: 43742, h1b_filings: 495460, h1b_employers: 57990 }),
@@ -186,13 +184,9 @@ describe('landing page', () => {
       <Routes>
         <Route element={<RequireAuth />}><Route index element={<p>today</p>} /></Route>
       </Routes>,
-      { path: '/?hero=frame' },
+      { path: '/' },
     );
-    const trackerTab = await screen.findByRole('tab', { name: 'Tracker' });
-    await userEvent.click(trackerTab);
-    expect(trackerTab).toHaveAttribute('aria-selected', 'true');
-
-    const nvidiaBtn = screen.getByRole('button', { name: 'NVIDIA' });
+    const nvidiaBtn = await screen.findByRole('button', { name: 'NVIDIA' });
     await userEvent.click(nvidiaBtn);
     expect(screen.getByRole('heading', { level: 3, name: 'NVIDIA' })).toBeInTheDocument();
     expect(screen.getByText('$196k')).toBeInTheDocument();

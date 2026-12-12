@@ -366,10 +366,6 @@ a.inline-flex:active {
 }
 .hero-field-item.is-lit .hero-field-company { color: var(--color-muted); }
 
-/* Hero frame: two real postings bobbing over the product screens (v0.9.0's floating cards). */
-@keyframes hero-float { 50% { transform: translateY(-6px); } }
-.hero-float { animation: hero-float 6s ease-in-out infinite; }
-
 /* Tracker empty state: a card drifting from Saved toward Applied. */
 @keyframes tracker-slide { 0%, 15% { transform: translateX(0); } 55%, 85% { transform: translateX(26px); } 100% { transform: translateX(0); } }
 .tracker-slide { animation: tracker-slide 4.5s ease-in-out infinite; }

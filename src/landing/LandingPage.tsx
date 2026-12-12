@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { api } from '../api/client';
 import { Logo } from '../components/Logo';
@@ -10,7 +10,7 @@ import { usePublicPage } from '../lib/usePublicPage';
 import { AfterTheMatch } from './AfterTheMatch';
 import { ExtensionPreview } from './ExtensionPreview';
 import { FaqSection } from './FaqSection';
-import { CTA, GHOST, Hero, type HeroStats, type HeroVariant } from './Hero';
+import { CTA, GHOST, Hero, type HeroStats } from './Hero';
 import { JobsAddedToday } from './JobsAddedToday';
 import { SiteFooter } from './SiteFooter';
 import { SponsorLookup } from './SponsorLookup';
@@ -66,15 +66,10 @@ const STANDARDS = [
   },
 ];
 
-/** Review only: ?hero= picks a version on the preview. Drop the others before merging. */
-const HERO_VARIANTS: HeroVariant[] = ['field', 'frame', 'current'];
-
 /** The public front page: what Wera is, for visitors who are not signed in. */
 export default function LandingPage() {
   useDocumentTitle('Wera: find jobs that fit you', false);
   usePublicPage('/');
-  const [params] = useSearchParams();
-  const variant = HERO_VARIANTS.find((v) => v === params.get('hero')) ?? 'field';
   const stats = useQuery({ queryKey: ['public-stats'], queryFn: () => api<HeroStats>('/api/public/stats'), staleTime: 10 * 60_000 });
   const s = stats.data ?? ROUGH_STATS;
 
@@ -104,7 +99,7 @@ export default function LandingPage() {
       </header>
 
       <main id="main">
-        <Hero variant={variant} stats={s} />
+        <Hero stats={s} />
 
         {/* How it works: clean 3-column hairline strip */}
         <section id="how" className="mx-auto max-w-6xl scroll-mt-20 border-t border-border px-4 py-20 sm:px-6 sm:py-24">

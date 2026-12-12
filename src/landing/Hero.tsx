@@ -4,21 +4,12 @@ import clsx from 'clsx';
 import { ArrowRight } from 'lucide-react';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { compact, payText, relTime } from '../lib/format';
-import { useTheme } from '../lib/theme';
 import { SOURCE_LABEL, WORK_MODE_LABEL, useRecentJobs, type ApiRecentJob } from './recentJobs';
 
 /**
- * The hero, in three versions for the owner to compare on the preview
- * (?hero=field, ?hero=frame, ?hero=current). Only one ships.
- *
- *  field:   today's real postings drift past on the right, the noise in
- *           "Skip the noise"; every few seconds one stops and opens as a card.
- *  frame:   the current split with the product screens, plus the v0.9.0
- *           gradient and two real postings floating over the frame.
- *  current: the hero as it is on the site today.
+ * The hero: today's real postings drift past on the right, the noise in
+ * "Skip the noise"; every few seconds one stops and opens as a card.
  */
-export type HeroVariant = 'field' | 'frame' | 'current';
-
 export interface HeroStats {
   companies: number;
   industries: number;
@@ -29,12 +20,6 @@ export interface HeroStats {
 
 export const CTA = 'inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/90';
 export const GHOST = 'inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text transition-colors hover:border-text/30';
-
-const HERO_VIEWS = [
-  { id: 'tailor', label: 'Tailored match', caption: 'Every posting scored against your resume, with keyword coverage and plain reasons.' },
-  { id: 'resume', label: 'Resume editor', caption: 'Edit your resume as a structured form beside a live one-page PDF and LaTeX preview.' },
-  { id: 'tracker', label: 'Tracker', caption: 'Keep saved, applied, interviewing, and offer stages in one place instead of a spreadsheet.' },
-] as const;
 
 /** A real posting from the feed, as the hero shows it. */
 interface Posting {
@@ -247,69 +232,18 @@ function PostingField({ postings, live, className }: { postings: Posting[]; live
   );
 }
 
-/** The real product screens, one at a time, as the hero has shown them since November. */
-function ProductFrame() {
-  const { theme } = useTheme();
-  const [tab, setTab] = useState(0);
-  const active = HERO_VIEWS[tab];
+function HeroText({ stats, live, updated }: { stats: HeroStats; live: boolean; updated: string | null }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border bg-surface-2/60 px-3 py-2">
-        <div className="flex items-center gap-1" role="tablist" aria-label="Product preview">
-          {HERO_VIEWS.map((view, i) => (
-            <button
-              key={view.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === i}
-              onClick={() => setTab(i)}
-              className={clsx('rounded-md px-2.5 py-1 text-xs font-medium transition-colors', tab === i ? 'bg-surface text-text shadow-xs' : 'text-muted hover:text-text')}
-            >
-              {view.label}
-            </button>
-          ))}
-        </div>
-        <span className="hidden font-mono text-[11px] text-faint sm:inline">wera-jobs.com</span>
-      </div>
-      <div className="relative aspect-[16/10] overflow-hidden bg-surface">
-        {HERO_VIEWS.map((view, i) => (
-          <img
-            key={view.id}
-            src={`/landing/${view.id}-wide-${theme}.webp`}
-            alt={i === tab ? `Wera ${view.label.toLowerCase()} screen` : ''}
-            aria-hidden={i !== tab}
-            decoding="async"
-            className={clsx('absolute inset-0 h-full w-full object-contain object-top transition-opacity duration-200', i === tab ? 'opacity-100' : 'pointer-events-none opacity-0')}
-          />
-        ))}
-      </div>
-      <p className="border-t border-border px-4 py-2.5 text-xs text-muted">{active.caption}</p>
-    </div>
-  );
-}
-
-function HeroText({ variant, stats, live, updated }: { variant: HeroVariant; stats: HeroStats; live: boolean; updated: string | null }) {
-  const current = variant === 'current';
-  return (
-    <div className={clsx('relative z-10', variant === 'field' && 'max-w-[36rem]')}>
-      {current ? (
-        <p className="font-mono text-xs tracking-wider text-faint uppercase">Direct from company career pages</p>
-      ) : (
-        <p className="flex items-center gap-2 text-sm text-muted">
-          <span className={clsx('size-1.5 shrink-0 rounded-full', live ? 'bg-good' : 'bg-faint')} aria-hidden="true" />
-          {updated ? `Updated ${updated} from company career pages` : 'Straight from company career pages'}
-        </p>
-      )}
+    <div className="relative z-10 max-w-[36rem]">
+      <p className="flex items-center gap-2 text-sm text-muted">
+        <span className={clsx('size-1.5 shrink-0 rounded-full', live ? 'bg-good' : 'bg-faint')} aria-hidden="true" />
+        {updated ? `Updated ${updated} from company career pages` : 'Straight from company career pages'}
+      </p>
       <h1
-        className={clsx(
-          'mt-4 font-semibold text-balance text-text',
-          variant === 'field'
-            ? 'text-[2.75rem] leading-[1.02] tracking-[-0.035em] sm:text-[3.6rem] lg:text-[4.1rem] xl:text-[4.5rem]'
-            : 'text-[2.75rem] leading-[1.06] tracking-[-0.025em] sm:text-5xl lg:text-[3.5rem]',
-        )}
+        className="mt-4 text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance text-text sm:text-[3.6rem] lg:text-[4.1rem] xl:text-[4.5rem]"
       >
         Find the jobs that fit you.{' '}
-        <span className={current ? 'text-accent' : 'block w-fit bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent'}>Skip the noise.</span>
+        <span className="block w-fit bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">Skip the noise.</span>
       </h1>
       <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">
         Wera watches {stats.companies.toLocaleString()} company career pages every day, scores open roles against your resume
@@ -329,7 +263,7 @@ function HeroText({ variant, stats, live, updated }: { variant: HeroVariant; sta
   );
 }
 
-export function Hero({ variant, stats }: { variant: HeroVariant; stats: HeroStats }) {
+export function Hero({ stats }: { stats: HeroStats }) {
   const feed = useRecentJobs();
   const jobs = useMemo(() => feed.data?.jobs ?? [], [feed.data]);
   const postings = useMemo(() => jobs.map(toPosting), [jobs]);
@@ -337,39 +271,15 @@ export function Hero({ variant, stats }: { variant: HeroVariant; stats: HeroStat
   const newest = jobs.reduce<number>((m, j) => Math.max(m, Date.parse(j.first_seen_at) || 0), 0);
   const updated = freshAge(newest);
 
-  if (variant === 'field') {
-    return (
-      <section className="relative overflow-hidden">
-        <div className="mx-auto max-w-6xl px-4 pt-6 pb-14 sm:px-6 sm:pt-8 lg:flex lg:min-h-[42rem] lg:items-center lg:py-20">
-          <PostingField
-            postings={live ? postings : SAMPLE}
-            live={live}
-            className="-mx-4 mb-8 h-56 sm:-mx-6 lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:mb-0 lg:h-auto lg:w-[53%]"
-          />
-          <HeroText variant={variant} stats={stats} live={live} updated={updated} />
-        </div>
-      </section>
-    );
-  }
-
-  const cards = live ? [...postings.filter((p) => p.pay), ...postings.filter((p) => !p.pay)].slice(0, 2) : [];
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 lg:pt-20 lg:pb-24">
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-        <HeroText variant={variant} stats={stats} live={live} updated={updated} />
-        <div className="relative">
-          <ProductFrame />
-          {variant === 'frame' && cards.length === 2 && (
-            <div aria-hidden="true" className="hidden lg:block">
-              <div className="absolute -top-7 -right-5 rotate-[1.2deg]">
-                <PostingCard posting={cards[0]} className="hero-float" />
-              </div>
-              <div className="absolute -bottom-9 -left-10 -rotate-[1.2deg]">
-                <PostingCard posting={cards[1]} className="hero-float [animation-delay:-3s]" />
-              </div>
-            </div>
-          )}
-        </div>
+    <section className="relative overflow-hidden">
+      <div className="mx-auto max-w-6xl px-4 pt-6 pb-14 sm:px-6 sm:pt-8 lg:flex lg:min-h-[42rem] lg:items-center lg:py-20">
+        <PostingField
+          postings={live ? postings : SAMPLE}
+          live={live}
+          className="-mx-4 mb-8 h-56 sm:-mx-6 lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:mb-0 lg:h-auto lg:w-[53%]"
+        />
+        <HeroText stats={stats} live={live} updated={updated} />
       </div>
     </section>
   );
