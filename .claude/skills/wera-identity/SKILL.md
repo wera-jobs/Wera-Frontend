@@ -5,11 +5,13 @@ description: Wera's visual identity for the dashboard, landing page, admin app a
 
 # Wera's identity
 
-Wera is a job search tool built on data people can check: postings straight from company career pages, the wages employers really offered (Department of Labor filings), and sponsorship history. It should look like a well-made instrument, not a startup template:
-- calm paper and ink;
-- one warm accent;
+Wera is a job search tool built on data people can check: postings straight from company career pages, the wages employers really offered (Department of Labor filings), and sponsorship history. It should have character without looking generated:
+- warm paper and ink, with one warm accent used with confidence;
 - numbers set in mono;
-- real screens with real density.
+- real screens with real density;
+- small drawn details made of the product's own shapes, like the tracker's board.
+
+**The owner's verdict, Dec 12 2026.** A pass that made the app "calmer" was reverted the next day. It took the accent off icons, tips and buttons, merged Today's stat cards into one strip, and dropped the tracker's drawn board. The owner's words: "your taste is bad... we went back". Removing color and devices to look less generated strips the product's character. Every change to how the app or the landing looks goes to the owner as an unmerged proposal with before and after screenshots.
 
 The brand guide and voice guide live in `../wera-docs/brand/` (`README.md`, `voice-and-tone.md`, logo files). This skill is the working summary for code. When the two disagree, the brand guide wins; fix this file.
 
@@ -33,13 +35,7 @@ Tokens are in `src/index.css` as `--color-*`, used through Tailwind (`bg-surface
 The landing page scopes slightly different light values under `.landing-colors` (the v0.9.0 colors the CEO approved). Don't merge the two sets.
 
 Rules:
-- **Accent is for three things:**
-  - the one primary action in a view;
-  - where you are (the active nav item, the selected tab);
-  - links.
-  Everything else is ink.
-- **Count it.** Take a screenshot and count the separate things that are accent colored. If there are more than about four, something is borrowing the primary color. Usually it's a tip or a promo, or an icon tinted for decoration.
-- **One accent button per view.** Tips, banners, promos and second actions get the secondary button: `border-border bg-surface` with ink text.
+- **The accent carries the product's character.** It marks the primary action, where you are and links. It also marks the app's own devices, which stay accent: icon tiles in empty states and on Connect extension, the extension tip's icon and button, Interview's Up next card, and the tracker's pipeline pill. Don't take it off them to look calmer.
 - **Status colors mean status.** Never use them for decoration or as chart series colors. Always pair them with a word or an icon.
 - **No new hex values in components.** If a color is missing, add a token in `src/index.css`, in both themes.
 - **Contrast.** `src/lib/contrast.test.ts` holds the app tokens to 4.5:1 for small text. Run it after any token change. The landing's scoped colors are outside that test, so check them with its helper.
@@ -60,7 +56,7 @@ Rules:
   - landing h2: 30 to 36px;
   - app page titles: `text-[28px] leading-tight font-semibold`;
   - app body: 14px (`text-sm`); landing body: 16 to 17px.
-- **Uppercase is for tiny data labels inside dense panels** (PAY, SENIORITY in the job view's At a glance). Never put an uppercase label above a section heading.
+- **Uppercase** is for tiny data labels inside dense panels (PAY, SENIORITY in the job view's At a glance). It's also used for the landing's small mono labels over section headings, which belong to the approved v0.9.0 design. Keep them unless the owner decides otherwise.
 
 ## Shape and space
 
@@ -68,7 +64,7 @@ Rules:
   - Cards: `rounded-card` (14px).
   - Buttons and inputs: `rounded-lg` (8px).
   - Chips: `rounded-full` (filters) or `rounded-md` (source badges).
-- **Hairlines over boxes.** One container with dividers reads calmer than a grid of floating cards. Use `divide-border` and `border-border`.
+- **Cards stay cards where the app uses them.** Today's four stat cards are separate and lift on hover. Merging them into one hairline strip was rejected. Lists of data (job rows, ledgers) use hairline dividers.
 - **Shadows.** Close to none: `shadow-xs` on primary buttons, a soft shadow on hover for clickable cards. No colored shadows, no glows.
 - **Density.** The app is a working tool: 14px text and compact rows are right. The landing can breathe, but its sections should still show real content, not empty space.
 
@@ -88,13 +84,13 @@ Rules:
 - **Never use:**
   - stock photos or illustrations of people;
   - 3D blobs, robots, sparkles or magic wands for "AI";
-  - drawn grey-bar mockups where a real screen would do;
+  - generic grey-bar mockups that stand in for a real screen. Small drawn scenes made of the product's own shapes are different, and they stay: the empty tracker's board with a card sliding to Applied.
   - walls of employer logos.
 - **Never put real employers' names or real users' data in marketing images.** Live lists that come from the public API (Jobs added today) are real by design.
 
 ## Voice, in one paragraph
 
-Plain, specific, honest, useful, warm but not cute. Use the real number. Say what happens next. The guide bans some words: unlock, supercharge, seamless, effortless, elevate, leverage, utilize, "powered by AI", "dream job". Don't write "not X, but Y" or three-part slogans. Don't put em dashes in sentences; a lone "—" for an empty table cell is fine. The full guide is `../wera-docs/brand/voice-and-tone.md`. `src/lib/voice.test.ts` checks the mechanical parts.
+Plain, specific, honest, useful, warm but not cute. Use the real number. Say what happens next. The guide bans some words: unlock, supercharge, seamless, effortless, elevate, leverage, utilize, "powered by AI", "dream job". Don't write "not X, but Y" or three-part slogans. Don't put em dashes in sentences; a lone "—" for an empty table cell is fine. The full guide is `../wera-docs/brand/voice-and-tone.md`. `src/lib/voice.test.ts` checks the mechanical parts of the copy. No test judges looks.
 
 ## Where things live
 
@@ -104,7 +100,7 @@ Plain, specific, honest, useful, warm but not cute. Use the real number. Say wha
 | Landing page and public pages | `src/landing/` |
 | Product screenshots | `scripts/landing-shots.mjs`, writing to `public/landing/` |
 | Contrast test | `src/lib/contrast.test.ts` |
-| Voice and slop guard | `src/lib/voice.test.ts` |
+| Voice guard (copy only) | `src/lib/voice.test.ts` |
 | Brand guide, voice guide, logos | `../wera-docs/brand/` |
 | Competitors' pages, measured | the `landing-benchmarks` skill |
 | Review before shipping | the `slop-check` skill |

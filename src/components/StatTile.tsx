@@ -112,7 +112,6 @@ export function StatTile({
   onClick,
   pressed,
   to,
-  joined,
 }: {
   label: string;
   value: ReactNode;
@@ -130,16 +129,13 @@ export function StatTile({
   pressed?: boolean;
   /** Makes the tile a link to a page. */
   to?: string;
-  /** One cell of a strip (see StatStrip): no box of its own; hairlines come from the strip. */
-  joined?: boolean;
 }) {
   const tone = delta?.tone ?? 'neutral';
   const classes = clsx(
-    'flex w-full flex-col bg-surface p-3.5 text-left transition-all duration-150 sm:p-4',
-    !joined && 'rounded-card border border-border',
-    accent && !joined && 'border-accent/30 surface-featured',
-    (onClick || to) && (joined ? 'cursor-pointer hover:bg-surface-2' : 'cursor-pointer hover:-translate-y-0.5 hover:border-accent/45'),
-    pressed && (joined ? 'bg-accent/[0.06] shadow-[inset_0_-2px_0_var(--color-accent)]' : 'border-accent bg-accent/[0.06] ring-1 ring-accent'),
+    'flex w-full flex-col rounded-card border border-border bg-surface p-3.5 text-left transition-all duration-150 sm:p-4',
+    accent && 'border-accent/30 surface-featured',
+    (onClick || to) && 'cursor-pointer hover:-translate-y-0.5 hover:border-accent/45',
+    pressed && 'border-accent bg-accent/[0.06] ring-1 ring-accent',
     className,
   );
   const body = (
@@ -191,9 +187,4 @@ export function StatTile({
     );
   }
   return <div className={classes}>{body}</div>;
-}
-
-/** Stat tiles side by side as one strip, split by hairlines, rather than separate cards. Give each tile `joined`. */
-export function StatStrip({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={clsx('grid gap-px overflow-hidden rounded-card border border-border bg-border', className)}>{children}</div>;
 }

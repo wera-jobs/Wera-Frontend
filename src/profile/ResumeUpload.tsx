@@ -94,11 +94,7 @@ export function ResumeUpload({
               type="button"
               disabled={upload.isPending}
               onClick={() => input.current?.click()}
-              className={clsx(
-                'rounded-lg px-3 py-1.5 text-xs',
-                // With no resume yet, adding one is the step's main action; replacing one is not.
-                resumeChars === 0 ? 'bg-accent font-semibold text-bg hover:bg-accent/85' : 'border border-border bg-surface font-medium text-text hover:border-accent/40',
-              )}
+              className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:border-accent/40"
             >
               Choose file
             </button>
