@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.42.2](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.1...wera-frontend-v0.42.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **a11y:** give the new-post page a heading and a pressed state on Write/Preview ([42277b3](https://github.com/wera-jobs/Wera-Frontend/commit/42277b3d9b74a495316d1b08cebdf88c18dadcfc))
+* **a11y:** name Ask Wera's suggestion cards by what they show ([a0b34c6](https://github.com/wera-jobs/Wera-Frontend/commit/a0b34c62887d031d44bfcf429b0febf4b199d41a))
+* **a11y:** name the job card's Save toggle from its visible text ([f290a59](https://github.com/wera-jobs/Wera-Frontend/commit/f290a594a1a0a2488a5d4df7e2aceb934a206de1)), closes [#406](https://github.com/wera-jobs/Wera-Frontend/issues/406)
+* accessibility and console errors found by the Dec 11 sweep ([9f3f9d8](https://github.com/wera-jobs/Wera-Frontend/commit/9f3f9d8d767f492daaf56e245969d2643003772c))
+* **nav:** give the sidebar's cached Today read a queryFn ([efc6ed6](https://github.com/wera-jobs/Wera-Frontend/commit/efc6ed6166ba25eb24773811a382884ea61b8bec)), closes [#407](https://github.com/wera-jobs/Wera-Frontend/issues/407)
+
 ## [0.42.1](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.0...wera-frontend-v0.42.1) (2026-12-10)
 
 
