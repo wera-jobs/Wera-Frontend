@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.4](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.3...wera-frontend-v0.42.4) (2026-12-12)
+
+
+### Documentation
+
+* **design:** record the owner's verdict and drop the rules it overturned ([6291f4a](https://github.com/wera-jobs/Wera-Frontend/commit/6291f4a79b7c0e032acff9b4b32d0b9c971e9c27))
+
 ## [0.42.3](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.2...wera-frontend-v0.42.3) (2026-12-12)
 
 
