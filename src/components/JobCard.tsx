@@ -140,7 +140,6 @@ export function JobCard({
                   type="button"
                   onClick={() => onQuickStatus?.(job, saved ? null : 'saved')}
                   aria-pressed={saved}
-                  aria-label={saved ? 'Unsave job' : 'Save job'}
                   title={saved ? 'Saved. Click to unsave.' : undefined}
                   className={`${CHIP_BUTTON} hover:border-accent/40 hover:text-accent ${saved ? 'border-accent/30 text-accent' : 'text-text'}`}
                 >
