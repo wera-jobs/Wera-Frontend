@@ -133,8 +133,7 @@ export default function LandingPage() {
         <section className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 lg:pt-20 lg:pb-24">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
             <div>
-              <p className="font-mono text-xs tracking-wider text-faint uppercase">Direct from company career pages</p>
-              <h1 className="mt-4 text-[2.75rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance text-text sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="text-[2.75rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance text-text sm:text-5xl lg:text-[3.5rem]">
                 Find the jobs that fit you.{' '}
                 <span className="text-accent">Skip the noise.</span>
               </h1>
@@ -199,8 +198,7 @@ export default function LandingPage() {
         {/* How it works: clean 3-column hairline strip */}
         <section id="how" className="mx-auto max-w-6xl scroll-mt-20 border-t border-border px-4 py-20 sm:px-6 sm:py-24">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs tracking-wider text-faint uppercase">How it works</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+            <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
               Three minutes to set up. Then it works every day.
             </h2>
           </div>
@@ -225,8 +223,7 @@ export default function LandingPage() {
         <section id="pay-and-visas" className="scroll-mt-16 border-t border-border bg-surface/40">
           <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div>
-              <p className="font-mono text-xs tracking-wider text-faint uppercase">Pay &amp; visa transparency</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+              <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
                 Real offered wages, and clear sponsorship history.
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
@@ -255,8 +252,7 @@ export default function LandingPage() {
         <section className="mx-auto max-w-6xl border-t border-border px-4 py-20 sm:px-6 sm:py-24">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-xs tracking-wider text-faint uppercase">Coverage</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+              <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
                 From frontier AI to hospitals.
               </h2>
             </div>
@@ -278,8 +274,7 @@ export default function LandingPage() {
         <section id="extension" className="mx-auto max-w-6xl scroll-mt-20 border-t border-border px-4 py-20 sm:px-6 sm:py-24">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div>
-              <p className="font-mono text-xs tracking-wider text-faint uppercase">Chrome extension</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+              <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
                 Fill the form. Keep the judgment.
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
@@ -300,8 +295,7 @@ export default function LandingPage() {
         <section className="border-t border-border bg-surface/40">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
             <div className="max-w-xl">
-              <p className="font-mono text-xs tracking-wider text-faint uppercase">Our standards</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+              <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
                 What Wera won't do.
               </h2>
             </div>

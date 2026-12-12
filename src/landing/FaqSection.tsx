@@ -43,8 +43,7 @@ export function FaqSection() {
     <section id="faq" className="scroll-mt-20 border-t border-border">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="font-mono text-xs tracking-wider text-faint uppercase">Questions</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+          <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
             Common questions.
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
