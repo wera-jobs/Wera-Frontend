@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import AuthPage from '../auth/AuthPage';
 import { AppShell } from '../layout/AppShell';
 import { Toasts } from '../lib/toast';
@@ -105,6 +105,7 @@ describe('AppShell', () => {
   });
 
   it("counts Today's new matches and active interviews in the sidebar from cached data, with no extra request", async () => {
+    const consoleError = vi.spyOn(console, 'error');
     const fetchMock = stubApi({ 'GET /api/stats': () => ({ ...fixtures.stats, by_status: { interviewing: 2 } }) });
     const { client } = renderApp(
       <Routes>
@@ -130,6 +131,9 @@ describe('AppShell', () => {
     expect(await screen.findByText('2 new to review')).toBeInTheDocument();
     expect(await screen.findByText('2 interviewing')).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([u]) => (u instanceof Request ? u.url : String(u as string)).includes('/api/today'))).toBe(false);
+    // The cache-only read still names Today's fetch (React Query logs an error on every render otherwise).
+    expect(consoleError.mock.calls.flat().join(' ')).not.toContain('No queryFn');
+    consoleError.mockRestore();
   });
 
   it('opens the command palette with Ctrl+K', async () => {

@@ -17,6 +17,7 @@ import { Avatar } from '../components/Avatar';
 import { CommandPalette } from '../components/CommandPalette';
 import { ApplyCheck } from '../components/ApplyCheck';
 import {
+  fetchToday,
   useHealth,
   useLatestRun,
   useStats,
@@ -94,10 +95,11 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 /**
  * Matches that came in over the last day and wait for a decision, read from
  * Today's own cached list: it never fetches (enabled: false), so the badge
- * shows once Today has loaded and costs no request.
+ * shows once Today has loaded and costs no request. It names Today's fetch
+ * all the same: an observer without one leaves the shared query without it.
  */
 function useTodayToReview(): number {
-  const { data } = useQuery<JobList>({ queryKey: ['today'], enabled: false });
+  const { data } = useQuery<JobList>({ queryKey: ['today'], queryFn: () => fetchToday(), enabled: false });
   const [now] = useState(() => Date.now());
   return (data?.jobs ?? []).filter((j) => !j.application_status && now - new Date(j.first_seen_at).getTime() < 86_400_000).length;
 }

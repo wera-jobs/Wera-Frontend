@@ -64,6 +64,9 @@ function toQuery(params: object): string {
   return s ? `?${s}` : '';
 }
 
+/** Today's list, unfollowed or followed only: the one fetch behind every ['today'] query. */
+export const fetchToday = (followed = false) => api<JobList>(followed ? '/api/today?followed=1' : '/api/today');
+
 /**
  * The review queue. Polls every 4s in the 3 minutes after a profile save,
  * every 20s only while grading is actively running or ungraded is falling,
@@ -73,7 +76,7 @@ export function useToday(profileUpdatedAt?: string, followed = false) {
   const prevUngraded = useRef<number | null>(null);
   return useQuery({
     queryKey: followed ? ['today', 'followed'] : ['today'],
-    queryFn: () => api<JobList>(followed ? '/api/today?followed=1' : '/api/today'),
+    queryFn: () => fetchToday(followed),
     refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       const justSaved =
