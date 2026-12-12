@@ -285,7 +285,6 @@ export function AssistantChat({
           key={s.title}
           type="button"
           disabled={!enabled}
-          aria-label={s.prompt.replace(/: $/, '…')}
           onClick={() => {
             if (s.prompt.endsWith(': ')) {
               setText(s.prompt);
@@ -296,7 +295,7 @@ export function AssistantChat({
         >
           <s.icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
           <span className="min-w-0">
-            <span className="block text-[13px] font-medium text-text">{s.title}</span>
+            <span className="block text-[13px] font-medium text-text">{s.title}</span>{' '}
             <span className="block text-xs text-muted">{s.note}</span>
           </span>
         </button>

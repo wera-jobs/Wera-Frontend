@@ -45,7 +45,7 @@ describe('AssistantChat', () => {
       },
     });
     renderApp(<AssistantChat jobId={5} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Should I apply?' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Should I apply\?/ }));
     expect(await screen.findByText('Used: Resume, The posting')).toBeInTheDocument();
     expect(asked).toEqual({ message: 'Should I apply?', job_id: 5 });
     expect(screen.getByText('The posting')).toBeInTheDocument();
@@ -92,7 +92,8 @@ describe('Ask Wera looks like a chat assistant (#376)', () => {
     });
     renderApp(<AssistantChat />);
     expect(await screen.findByRole('heading', { name: "Hi Ada, what's on your mind?" })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Which of my applications should I follow up on?' })).toHaveTextContent('Follow up');
+    // Named by what it shows (WCAG 2.5.3), not by the question it sends.
+    expect(screen.getByRole('button', { name: 'Follow up Applications waiting on a reply' })).toBeInTheDocument();
     expect(screen.getByLabelText('Ask Wera')).toHaveAttribute('rows', '3');
   });
 

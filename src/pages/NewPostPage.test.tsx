@@ -33,7 +33,10 @@ describe('NewPostPage', () => {
     renderApp(<NewPostPage />);
     await userEvent.click(screen.getByLabelText('Post body'));
     await userEvent.paste('## Heading\n\n- a point');
+    expect(screen.getByRole('heading', { level: 1, name: 'Write a post' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Write/ })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(screen.getByRole('button', { name: /Preview/ }));
+    expect(screen.getByRole('button', { name: /Preview/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('heading', { name: 'Heading' })).toBeInTheDocument();
   });
 

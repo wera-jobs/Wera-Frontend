@@ -39,6 +39,8 @@ export default function NewPostPage() {
       <Link to="/community" className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-text">
         <ArrowLeft className="size-3.5" /> Community
       </Link>
+      {/* The title field reads as the heading; this names the page for screen readers. */}
+      <h1 className="sr-only">Write a post</h1>
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -54,6 +56,8 @@ export default function NewPostPage() {
         ].map(({ on, label, Icon }) => (
           <button
             key={label}
+            type="button"
+            aria-pressed={preview === on}
             onClick={() => setPreview(on)}
             className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors ${
               preview === on ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-text'
