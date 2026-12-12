@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.43.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.4...wera-frontend-v0.43.0) (2026-12-12)
+
+
+### Features
+
+* **landing:** a hero of today's real postings, the v0.9.0 gradient and one dark band ([cea7328](https://github.com/wera-jobs/Wera-Frontend/commit/cea7328a85d0345ac812f6bc5054645109e3a249))
+* **landing:** a hero of today's real postings, with the v0.9.0 gradient ([6c8a5c6](https://github.com/wera-jobs/Wera-Frontend/commit/6c8a5c63807512e70f1e1ed74c4d86eb7be0a138))
+* **landing:** set the live jobs on the page's one dark band ([1630f06](https://github.com/wera-jobs/Wera-Frontend/commit/1630f06d985da8a10b5b70a065fff6e94aae90c2))
+
+
+### Bug Fixes
+
+* **landing:** the selected employer in the wage lookup reads at 4.5:1 ([cdfcce1](https://github.com/wera-jobs/Wera-Frontend/commit/cdfcce1b8882a709b9174a536e713b21fc5336b0))
+
+
+### Refactoring
+
+* **landing:** keep only the field hero ([da340ad](https://github.com/wera-jobs/Wera-Frontend/commit/da340adacd4542da5a167cc34a7e0ed38064c233))
+* **landing:** one request for the live feed, shared by the hero and Jobs added today ([29acf48](https://github.com/wera-jobs/Wera-Frontend/commit/29acf4850682dd95dbf13d9cd9d22f1cc7c7e1a4))
+
 ## [0.42.4](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.3...wera-frontend-v0.42.4) (2026-12-12)
 
 
