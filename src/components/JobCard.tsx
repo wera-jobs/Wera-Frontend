@@ -94,9 +94,9 @@ export function JobCard({
           <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
             {/* The age keeps the same " · " spacing as the rest of the line. */}
             <span className="flex min-w-0 items-center gap-1">
-              <span className="min-w-0 truncate">{meta || '—'}</span>
+              {meta && <span className="min-w-0 truncate">{meta}</span>}
               <span className="shrink-0 text-faint">
-                · <PostedAge job={job} />
+                {meta && '· '}<PostedAge job={job} />
               </span>
             </span>
             {pay && (

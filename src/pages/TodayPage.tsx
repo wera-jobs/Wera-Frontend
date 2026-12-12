@@ -96,7 +96,7 @@ function TopPick({ job, passedOver, onOpen, onStatus }: { job: Job; passedOver: 
             </p>
           )}
           <div className="mt-3 text-xs text-faint">
-            {meta || '—'} · <PostedAge job={job} />
+            {meta && `${meta} · `}<PostedAge job={job} />
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 whitespace-nowrap sm:w-auto">

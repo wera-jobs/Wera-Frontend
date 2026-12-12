@@ -17,6 +17,15 @@ const freshToday = { 'GET /api/today': () => ({ ...fixtures.today, jobs: freshJo
 const titles = () => screen.queryAllByRole('button', { name: / at / }).map((b) => b.getAttribute('aria-label'));
 
 describe('Today', () => {
+  it('shows a match with no place by its age alone, with no stray dash', async () => {
+    // The JSON fixture's types have no nulls; the API sends them for postings that don't say.
+    const placeless = { ...freshTop, location_summary: '', location_raw: '', work_mode: 'unknown', seniority: null, years_required: null, pay_min: null, pay_max: null } as unknown as typeof freshTop;
+    stubApi({ 'GET /api/today': () => ({ ...fixtures.today, jobs: [placeless, ...jobs.slice(1)] }) });
+    renderApp(<TodayPage />);
+    expect(await screen.findByRole('button', { name: `Top pick: ${top.title} at ${top.company}` })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/—\s*·/);
+  });
+
   it('calls the best of a weak day the best recent match, not a top pick (#375)', async () => {
     const weak = freshJobs.map((j, i) => ({ ...j, fit_score: 60 - i }));
     stubApi({ 'GET /api/today': () => ({ ...fixtures.today, jobs: weak }) });
