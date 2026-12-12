@@ -246,7 +246,7 @@ export function SponsorLookup({ totalEmployers }: { totalEmployers: string }) {
               className={clsx(
                 'rounded-md border px-2.5 py-1 text-xs transition-colors',
                 isActive
-                  ? 'border-accent/50 bg-accent/10 font-medium text-accent'
+                  ? 'border-accent/50 bg-accent/10 font-medium text-text'
                   : 'border-border bg-bg/60 text-muted hover:border-text/30 hover:text-text',
               )}
             >

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { ArrowUpRight } from 'lucide-react';
@@ -16,30 +15,11 @@ import {
   siStripe,
   type SimpleIcon,
 } from 'simple-icons';
-import { api } from '../api/client';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { payText, relTime } from '../lib/format';
+import { SOURCE_LABEL, WORK_MODE_LABEL, useRecentJobs, type ApiRecentJob } from './recentJobs';
 
 type Category = 'All' | 'Engineering' | 'AI & Data' | 'Product & Design' | 'Finance & Ops';
-
-interface ApiRecentJob {
-  id: number;
-  title: string;
-  company_id: number;
-  company: string;
-  industry: string;
-  logo_url?: string;
-  location: string;
-  work_mode: string;
-  pay_min: number | null;
-  pay_max: number | null;
-  pay_currency: string | null;
-  pay_period: 'hour' | 'year' | null;
-  sponsorship: string;
-  h1b_filer: boolean;
-  source: string;
-  first_seen_at: string;
-}
 
 interface RecentJob {
   id: string;
@@ -199,11 +179,6 @@ function classifyRole(title: string, industry: string): Exclude<Category, 'All'>
   return 'Engineering';
 }
 
-const MODE_LABEL: Record<string, string> = { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site' };
-const ATS_LABEL: Record<string, string> = {
-  greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', workday: 'Workday',
-  smartrecruiters: 'SmartRecruiters', workable: 'Workable', rippling: 'Rippling', oracle: 'Oracle',
-};
 
 function toRecentJob(j: ApiRecentJob): RecentJob {
   const pay = payText(
@@ -217,10 +192,10 @@ function toRecentJob(j: ApiRecentJob): RecentJob {
     title: j.title,
     category: classifyRole(j.title, j.industry),
     location: j.location || 'United States',
-    workMode: MODE_LABEL[j.work_mode] ?? '',
+    workMode: WORK_MODE_LABEL[j.work_mode] ?? '',
     salary: pay ?? '',
     sponsorsH1b: j.sponsorship === 'yes' || j.h1b_filer,
-    source: ATS_LABEL[j.source] ?? j.source,
+    source: SOURCE_LABEL[j.source] ?? j.source,
     postedAgo: relTime(j.first_seen_at),
   };
 }
@@ -245,12 +220,7 @@ function BrandLogo({ icon, logoUrl, company }: { icon?: SimpleIcon; logoUrl?: st
 /** Live (with graceful sample fallback) scrollable feed of roles indexed directly from employer career pages. */
 export function JobsAddedToday({ openJobs, companies }: { openJobs: string; companies: string }) {
   const [category, setCategory] = useState<Category>('All');
-  const live = useQuery({
-    queryKey: ['public-recent-jobs'],
-    queryFn: () => api<{ jobs: ApiRecentJob[] }>('/api/public/recent-jobs'),
-    staleTime: 10 * 60_000,
-    retry: false,
-  });
+  const live = useRecentJobs();
   const liveJobs = live.data?.jobs?.length ? live.data.jobs.map(toRecentJob) : null;
   const all = liveJobs ?? FALLBACK_JOBS;
   const visible = category === 'All' ? all : all.filter((j) => j.category === category);

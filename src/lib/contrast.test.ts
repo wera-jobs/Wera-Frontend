@@ -14,6 +14,9 @@ function tokens(block: string): Record<string, string> {
 
 const dark = tokens(css.slice(css.indexOf('@theme'), css.indexOf(':root[data-theme="light"]')));
 const light = { ...dark, ...tokens(css.slice(css.indexOf(':root[data-theme="light"]'), css.indexOf('@layer base'))) };
+// The landing's dark band (.band-ink) sets its own tokens in either theme.
+const bandAt = css.indexOf('.band-ink {');
+const band = { ...dark, ...tokens(css.slice(bandAt, css.indexOf('}', bandAt))) };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -37,7 +40,7 @@ function tint(color: string, bg: string): string {
 const TEXT = ['text', 'muted', 'faint', 'accent', 'accent-2', 'good', 'warn', 'bad'];
 const BACKGROUNDS = ['bg', 'surface', 'surface-2'];
 
-describe.each([['dark', dark], ['light', light]])('%s theme', (_, theme) => {
+describe.each([['dark', dark], ['light', light], ['landing band', band]])('%s theme', (_, theme) => {
   it.each(TEXT)('%s text reads at 4.5:1 on every background', (name) => {
     for (const bg of BACKGROUNDS) {
       expect(contrast(theme[name], theme[bg]), `${name} on ${bg}`).toBeGreaterThanOrEqual(4.5);

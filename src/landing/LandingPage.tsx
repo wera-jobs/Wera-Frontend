@@ -1,37 +1,22 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import clsx from 'clsx';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { api } from '../api/client';
 import { Logo } from '../components/Logo';
 import { compact } from '../lib/format';
-import { ThemeToggle, useTheme } from '../lib/theme';
+import { ThemeToggle } from '../lib/theme';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { usePublicPage } from '../lib/usePublicPage';
 import { AfterTheMatch } from './AfterTheMatch';
 import { ExtensionPreview } from './ExtensionPreview';
 import { FaqSection } from './FaqSection';
+import { CTA, GHOST, Hero, type HeroStats, type HeroVariant } from './Hero';
 import { JobsAddedToday } from './JobsAddedToday';
 import { SiteFooter } from './SiteFooter';
 import { SponsorLookup } from './SponsorLookup';
 
-interface Stats {
-  companies: number;
-  industries: number;
-  open_jobs: number;
-  h1b_filings: number;
-  h1b_employers: number;
-}
-
 /** Shown until the live numbers arrive, or if the server is away. */
-const ROUGH_STATS: Stats = { companies: 5100, industries: 30, open_jobs: 500_000, h1b_filings: 495_000, h1b_employers: 58_000 };
-
-const HERO_VIEWS = [
-  { id: 'tailor', label: 'Tailored match', caption: 'Every posting scored against your resume, with keyword coverage and plain reasons.' },
-  { id: 'resume', label: 'Resume editor', caption: 'Edit your resume as a structured form beside a live one-page PDF and LaTeX preview.' },
-  { id: 'tracker', label: 'Tracker', caption: 'Keep saved, applied, interviewing, and offer stages in one place instead of a spreadsheet.' },
-] as const;
+const ROUGH_STATS: HeroStats = { companies: 5100, industries: 30, open_jobs: 500_000, h1b_filings: 495_000, h1b_employers: 58_000 };
 
 const STEPS = [
   {
@@ -81,27 +66,17 @@ const STANDARDS = [
   },
 ];
 
-const CTA = 'inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-accent/90';
-const GHOST = 'inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text transition-colors hover:border-text/30';
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <div className="font-mono text-xl font-semibold tracking-tight text-text sm:text-2xl">{value}</div>
-      <div className="mt-0.5 text-xs text-faint">{label}</div>
-    </div>
-  );
-}
+/** Review only: ?hero= picks a version on the preview. Drop the others before merging. */
+const HERO_VARIANTS: HeroVariant[] = ['field', 'frame', 'current'];
 
 /** The public front page: what Wera is, for visitors who are not signed in. */
 export default function LandingPage() {
   useDocumentTitle('Wera: find jobs that fit you', false);
   usePublicPage('/');
-  const { theme } = useTheme();
-  const [heroTab, setHeroTab] = useState(0);
-  const stats = useQuery({ queryKey: ['public-stats'], queryFn: () => api<Stats>('/api/public/stats'), staleTime: 10 * 60_000 });
+  const [params] = useSearchParams();
+  const variant = HERO_VARIANTS.find((v) => v === params.get('hero')) ?? 'field';
+  const stats = useQuery({ queryKey: ['public-stats'], queryFn: () => api<HeroStats>('/api/public/stats'), staleTime: 10 * 60_000 });
   const s = stats.data ?? ROUGH_STATS;
-  const activeHero = HERO_VIEWS[heroTab];
 
   return (
     <div className="landing-colors min-h-svh overflow-x-clip bg-bg text-text">
@@ -129,72 +104,7 @@ export default function LandingPage() {
       </header>
 
       <main id="main">
-        {/* Hero: asymmetric editorial split with real product screen above the fold */}
-        <section className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-            <div>
-              <p className="font-mono text-xs tracking-wider text-faint uppercase">Direct from company career pages</p>
-              <h1 className="mt-4 text-[2.75rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance text-text sm:text-5xl lg:text-[3.5rem]">
-                Find the jobs that fit you.{' '}
-                <span className="text-accent">Skip the noise.</span>
-              </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">
-                Wera watches {s.companies.toLocaleString()} company career pages every day, scores open roles against your resume
-                with plain reasons, and pairs every employer with real US wage and H-1B sponsorship data.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link to="/signup" className={CTA}>Get started, it's free <ArrowRight className="size-4" /></Link>
-                <a href="#how" className={GHOST}>See how it works</a>
-              </div>
-              <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-6 sm:grid-cols-4">
-                <Stat value={s.companies.toLocaleString()} label="Companies" />
-                <Stat value={compact(s.open_jobs)} label="Open jobs" />
-                <Stat value={String(s.industries)} label="Industries" />
-                <Stat value={compact(s.h1b_filings)} label="DOL filings" />
-              </div>
-            </div>
-
-            {/* Real product UI preview */}
-            <div className="overflow-hidden rounded-xl border border-border bg-surface">
-              <div className="flex items-center justify-between border-b border-border bg-surface-2/60 px-3 py-2">
-                <div className="flex items-center gap-1" role="tablist" aria-label="Product preview">
-                  {HERO_VIEWS.map((view, i) => (
-                    <button
-                      key={view.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={heroTab === i}
-                      onClick={() => setHeroTab(i)}
-                      className={clsx(
-                        'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-                        heroTab === i ? 'bg-surface text-text shadow-xs' : 'text-muted hover:text-text',
-                      )}
-                    >
-                      {view.label}
-                    </button>
-                  ))}
-                </div>
-                <span className="hidden font-mono text-[11px] text-faint sm:inline">wera-jobs.com</span>
-              </div>
-              <div className="relative aspect-[16/10] overflow-hidden bg-surface">
-                {HERO_VIEWS.map((view, i) => (
-                  <img
-                    key={view.id}
-                    src={`/landing/${view.id}-wide-${theme}.webp`}
-                    alt={i === heroTab ? `Wera ${view.label.toLowerCase()} screen` : ''}
-                    aria-hidden={i !== heroTab}
-                    decoding="async"
-                    className={clsx(
-                      'absolute inset-0 h-full w-full object-contain object-top transition-opacity duration-200',
-                      i === heroTab ? 'opacity-100' : 'pointer-events-none opacity-0',
-                    )}
-                  />
-                ))}
-              </div>
-              <p className="border-t border-border px-4 py-2.5 text-xs text-muted">{activeHero.caption}</p>
-            </div>
-          </div>
-        </section>
+        <Hero variant={variant} stats={s} />
 
         {/* How it works: clean 3-column hairline strip */}
         <section id="how" className="mx-auto max-w-6xl scroll-mt-20 border-t border-border px-4 py-20 sm:px-6 sm:py-24">
@@ -216,7 +126,9 @@ export default function LandingPage() {
         </section>
 
         {/* Jobs added today: real company marks and roles across industries */}
-        <JobsAddedToday openJobs={compact(s.open_jobs)} companies={s.companies.toLocaleString()} />
+        <div className="band-ink">
+          <JobsAddedToday openJobs={compact(s.open_jobs)} companies={s.companies.toLocaleString()} />
+        </div>
 
         {/* Features: real screenshots beside an interactive list */}
         <AfterTheMatch />
