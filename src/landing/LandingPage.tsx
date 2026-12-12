@@ -129,15 +129,16 @@ export default function LandingPage() {
       </header>
 
       <main id="main">
-        {/* Hero: asymmetric editorial split with real product screen above the fold */}
+        {/* Hero: the headline and the numbers, then the real product at the size it was captured, so it can be read */}
         <section className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
             <div>
               <h1 className="text-[2.75rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance text-text sm:text-5xl lg:text-[3.5rem]">
-                Find the jobs that fit you.{' '}
-                <span className="text-accent">Skip the noise.</span>
+                {/* Each sentence balances on its own, so "Skip the noise." keeps its own line. */}
+                <span className="block">Find the jobs that fit you.</span>{' '}
+                <span className="block text-accent">Skip the noise.</span>
               </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-muted">
                 Wera watches {s.companies.toLocaleString()} company career pages every day, scores open roles against your resume
                 with plain reasons, and pairs every employer with real US wage and H-1B sponsorship data.
               </p>
@@ -145,16 +146,17 @@ export default function LandingPage() {
                 <Link to="/signup" className={CTA}>Get started, it's free <ArrowRight className="size-4" /></Link>
                 <a href="#how" className={GHOST}>See how it works</a>
               </div>
-              <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-6 sm:grid-cols-4">
-                <Stat value={s.companies.toLocaleString()} label="Companies" />
-                <Stat value={compact(s.open_jobs)} label="Open jobs" />
-                <Stat value={String(s.industries)} label="Industries" />
-                <Stat value={compact(s.h1b_filings)} label="DOL filings" />
-              </div>
             </div>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 sm:grid-cols-4 lg:grid-cols-2 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+              <Stat value={s.companies.toLocaleString()} label="Companies" />
+              <Stat value={compact(s.open_jobs)} label="Open jobs" />
+              <Stat value={String(s.industries)} label="Industries" />
+              <Stat value={compact(s.h1b_filings)} label="DOL filings" />
+            </div>
+          </div>
 
-            {/* Real product UI preview */}
-            <div className="overflow-hidden rounded-xl border border-border bg-surface">
+          {/* Real product UI preview, full width */}
+          <div className="mt-12 overflow-hidden rounded-xl border border-border bg-surface lg:mt-14">
               <div className="flex items-center justify-between border-b border-border bg-surface-2/60 px-3 py-2">
                 <div className="flex items-center gap-1" role="tablist" aria-label="Product preview">
                   {HERO_VIEWS.map((view, i) => (
@@ -191,7 +193,6 @@ export default function LandingPage() {
                 ))}
               </div>
               <p className="border-t border-border px-4 py-2.5 text-xs text-muted">{activeHero.caption}</p>
-            </div>
           </div>
         </section>
 
