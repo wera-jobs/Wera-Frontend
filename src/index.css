@@ -317,6 +317,27 @@ a.inline-flex:active {
 .tracker-slide { animation: tracker-slide 4.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .tracker-slide { animation: none; } }
 
+/* The landing's one dark band (Jobs added today, the live part of the page):
+   the app's dark tokens in either theme, a shade above the dark page so it
+   still reads as a band in dark mode. */
+.band-ink {
+  --color-bg: #111318;
+  --color-surface: #161920;
+  --color-surface-2: #1D212A;
+  --color-border: #2A2F3A;
+  --color-text: #E8EAF0;
+  --color-muted: #9AA0B1;
+  --color-faint: #8A90A2;
+  --color-accent: #FF7A59;
+  --color-accent-2: #7C9CFF;
+  --color-good: #3DDC97;
+  --color-warn: #F5C451;
+  --color-bad: #FF5C7A;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  color-scheme: dark;
+}
+
 /* Google's sign-in button colours (#379): its dark variant by default, the
    light one on the light theme, per Google's branding guidelines. */
 .google-btn {

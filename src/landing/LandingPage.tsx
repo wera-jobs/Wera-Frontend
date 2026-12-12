@@ -216,7 +216,9 @@ export default function LandingPage() {
         </section>
 
         {/* Jobs added today: real company marks and roles across industries */}
-        <JobsAddedToday openJobs={compact(s.open_jobs)} companies={s.companies.toLocaleString()} />
+        <div className="band-ink">
+          <JobsAddedToday openJobs={compact(s.open_jobs)} companies={s.companies.toLocaleString()} />
+        </div>
 
         {/* Features: real screenshots beside an interactive list */}
         <AfterTheMatch />
