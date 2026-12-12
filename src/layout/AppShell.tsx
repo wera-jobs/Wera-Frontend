@@ -152,7 +152,7 @@ export function AppShell() {
     }
     if (seenRunning.current === run.id) {
       seenRunning.current = null;
-      toast.success('Run finished — refreshing');
+      toast.success('New jobs are in. Refreshing your list.');
       void qc.invalidateQueries();
     }
   }, [latest.data, qc]);

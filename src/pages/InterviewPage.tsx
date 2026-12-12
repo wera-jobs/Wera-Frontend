@@ -105,10 +105,10 @@ function UpNext({ next, starting, onStart, onOpenSim }: { next: Next; starting: 
     : next.kind === 'topic' ? [`Practice ${next.domain.domain}`, next.domain.answered ? `${next.domain.questions - next.domain.answered} questions left, ${Math.round((next.domain.correct / next.domain.answered) * 100)}% right so far.` : `${next.domain.questions} questions you have not seen yet.`, 'Start 10 questions', () => onStart({ domain: next.domain.domain, difficulty: '', stack: [] }), Target] as const
     : [`Try "${next.sim.title}"`, `${next.sim.steps} emails: ${next.sim.blurb}`, 'Start', () => onOpenSim(next.sim.id), Mail] as const;
   return (
-    <section aria-labelledby="next" className="flex flex-col gap-4 rounded-card border border-accent/25 bg-accent/[0.05] p-5 sm:flex-row sm:items-center">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent"><Icon className="size-5" /></span>
+    <section aria-labelledby="next" className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 sm:flex-row sm:items-center">
+      <Icon className="size-5 shrink-0 text-muted" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-accent">Up next</p>
+        <p className="text-xs font-medium text-faint">Up next</p>
         <h2 id="next" className="mt-0.5 text-base font-semibold text-text">{title}</h2>
         <p className="mt-0.5 line-clamp-2 text-[13px] text-muted">{detail}</p>
       </div>
