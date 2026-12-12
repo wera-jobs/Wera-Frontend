@@ -21,6 +21,10 @@
           "section": "Performance"
         },
         {
+          "type": "revert",
+          "section": "Reverts"
+        },
+        {
           "type": "refactor",
           "section": "Refactoring",
           "hidden": false
