@@ -7,6 +7,19 @@ import { stubApi } from '../test/fixtures';
 import { renderApp } from '../test/render';
 import InfoPage from './InfoPage';
 
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+/** A posting as GET /api/public/recent-jobs sends it; the companies are invented. */
+const feedJob = (id: number, title: string, company: string) => ({
+  id, title, company_id: id, company, industry: 'software', logo_url: undefined, location: 'Austin, TX', work_mode: 'hybrid',
+  pay_min: 120000, pay_max: 150000, pay_currency: 'USD', pay_period: 'year', sponsorship: 'unknown', h1b_filer: false,
+  source: 'greenhouse', first_seen_at: hoursAgo(2 + id / 100),
+});
+const FEED = [
+  feedJob(1, 'Analytics Engineer', 'Orchard AI'), feedJob(2, 'Clinical Research Coordinator', 'Ridgeline Health'),
+  feedJob(3, 'Backend Engineer, Payments', 'Tidewater Pay'), feedJob(4, 'Supply Chain Analyst', 'Northwind Freight'),
+  feedJob(5, 'Product Designer, Growth', 'Lumen Studio'), feedJob(6, 'Field Service Technician', 'Halden Robotics'),
+];
+
 describe('landing page', () => {
   it('greets signed-out visitors at the front door with live numbers', async () => {
     stubApi({
@@ -112,7 +125,59 @@ describe('landing page', () => {
     expect(screen.queryByText(/never applies for you/)).not.toBeInTheDocument();
   });
 
-  it('lets visitors switch hero previews and try the sample employer wage lookup', async () => {
+  it("fills the hero with today's real postings and says how fresh they are", async () => {
+    stubApi({
+      'GET /api/auth/me': () => new Response('{}', { status: 401 }),
+      'GET /api/public/recent-jobs': () => ({ jobs: FEED }),
+    });
+    const { container } = renderApp(
+      <Routes>
+        <Route element={<RequireAuth />}><Route index element={<p>today</p>} /></Route>
+      </Routes>,
+      { path: '/' },
+    );
+    expect(await screen.findByText('Updated 2h ago from company career pages')).toBeInTheDocument();
+    const field = container.querySelector('.hero-field');
+    expect(field).toHaveAttribute('aria-hidden', 'true');
+    expect(field?.querySelector('[data-text="Analytics Engineer"]')).not.toBeNull();
+    expect(field?.querySelector('[data-text="Orchard AI"]')).not.toBeNull();
+    // The framed product screens belong to the other versions of the hero.
+    expect(screen.queryByRole('tab', { name: 'Tracker' })).not.toBeInTheDocument();
+  });
+
+  it('leaves the age off once the newest posting is a few hours old', async () => {
+    stubApi({
+      'GET /api/auth/me': () => new Response('{}', { status: 401 }),
+      'GET /api/public/recent-jobs': () => ({ jobs: FEED.map((j) => ({ ...j, first_seen_at: hoursAgo(5) })) }),
+    });
+    renderApp(
+      <Routes>
+        <Route element={<RequireAuth />}><Route index element={<p>today</p>} /></Route>
+      </Routes>,
+      { path: '/' },
+    );
+    expect(await screen.findByText('Straight from company career pages')).toBeInTheDocument();
+    expect(screen.queryByText(/^Updated/)).not.toBeInTheDocument();
+  });
+
+  it('draws kinds of roles, never employer names, while the feed is away', async () => {
+    stubApi({
+      'GET /api/auth/me': () => new Response('{}', { status: 401 }),
+      'GET /api/public/recent-jobs': () => new Response('{}', { status: 500 }),
+    });
+    const { container } = renderApp(
+      <Routes>
+        <Route element={<RequireAuth />}><Route index element={<p>today</p>} /></Route>
+      </Routes>,
+      { path: '/' },
+    );
+    expect(await screen.findByText('Straight from company career pages')).toBeInTheDocument();
+    const field = container.querySelector('.hero-field') as HTMLElement;
+    expect(field.querySelector('[data-text="Registered Nurse, ICU"]')).not.toBeNull();
+    expect(field.querySelector('.hero-field-company')).toBeNull();
+  });
+
+  it('lets visitors switch product screens in the framed hero and try the sample employer wage lookup', async () => {
     stubApi({
       'GET /api/auth/me': () => new Response('{}', { status: 401 }),
       'GET /api/public/stats': () => ({ companies: 572, industries: 28, open_jobs: 43742, h1b_filings: 495460, h1b_employers: 57990 }),
@@ -121,7 +186,7 @@ describe('landing page', () => {
       <Routes>
         <Route element={<RequireAuth />}><Route index element={<p>today</p>} /></Route>
       </Routes>,
-      { path: '/' },
+      { path: '/?hero=frame' },
     );
     const trackerTab = await screen.findByRole('tab', { name: 'Tracker' });
     await userEvent.click(trackerTab);

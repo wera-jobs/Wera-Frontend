@@ -312,6 +312,64 @@ a.inline-flex:active {
   --color-bad: #B83A50;
 }
 
+/* Hero field: today's real postings drifting past, the noise in "Skip the
+   noise". Each row holds its postings twice and slides by half its width, so
+   the loop has no seam. Only transforms move, so the rows stay on the
+   compositor; a row holds still while one of its postings is lit. */
+.hero-field { overflow: hidden; }
+.hero-field-rows {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+@media (min-width: 64rem) {
+  .hero-field-rows {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+  }
+}
+.hero-field-row { white-space: nowrap; line-height: 1.6; font-size: calc(var(--row-size, 20px) * 0.62); }
+@media (min-width: 64rem) { .hero-field-row { font-size: var(--row-size, 20px); } }
+.hero-field-track {
+  display: flex;
+  width: max-content;
+  animation: field-drift var(--field-seconds, 160s) linear infinite;
+  will-change: transform;
+}
+.hero-field-row[data-reverse] .hero-field-track { animation-direction: reverse; }
+.hero-field-row.is-held .hero-field-track,
+.hero-field[data-offscreen] .hero-field-track { animation-play-state: paused; }
+@keyframes field-drift { to { transform: translateX(-50%); } }
+.hero-field-item {
+  padding-right: 1.5em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: color-mix(in oklab, var(--color-text) var(--row-ink, 19%), transparent);
+  transition: color 400ms ease;
+}
+.hero-field-company {
+  margin-left: 0.6em;
+  font-family: var(--font-mono);
+  font-size: 0.58em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: color-mix(in oklab, var(--color-text) 15%, transparent);
+  transition: color 400ms ease;
+}
+.hero-field-title::before,
+.hero-field-company::before { content: attr(data-text); }
+.hero-field-item.is-lit { color: var(--color-text); }
+.hero-field-item.is-lit .hero-field-title {
+  text-decoration: underline 2px var(--color-accent);
+  text-underline-offset: 0.22em;
+}
+.hero-field-item.is-lit .hero-field-company { color: var(--color-muted); }
+
+/* Hero frame: two real postings bobbing over the product screens (v0.9.0's floating cards). */
+@keyframes hero-float { 50% { transform: translateY(-6px); } }
+.hero-float { animation: hero-float 6s ease-in-out infinite; }
+
 /* Tracker empty state: a card drifting from Saved toward Applied. */
 @keyframes tracker-slide { 0%, 15% { transform: translateX(0); } 55%, 85% { transform: translateX(26px); } 100% { transform: translateX(0); } }
 .tracker-slide { animation: tracker-slide 4.5s ease-in-out infinite; }
