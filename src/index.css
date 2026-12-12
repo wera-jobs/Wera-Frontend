@@ -312,11 +312,6 @@ a.inline-flex:active {
   --color-bad: #B83A50;
 }
 
-/* Tracker empty state: a card drifting from Saved toward Applied. */
-@keyframes tracker-slide { 0%, 15% { transform: translateX(0); } 55%, 85% { transform: translateX(26px); } 100% { transform: translateX(0); } }
-.tracker-slide { animation: tracker-slide 4.5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .tracker-slide { animation: none; } }
-
 /* Google's sign-in button colours (#379): its dark variant by default, the
    light one on the light theme, per Google's branding guidelines. */
 .google-btn {

@@ -8,3 +8,6 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 __pycache__/
+
+# Personal Claude Code settings (the shared skills in .claude/skills are committed)
+.claude/settings.local.json

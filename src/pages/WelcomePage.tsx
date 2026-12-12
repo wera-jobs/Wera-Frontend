@@ -112,6 +112,8 @@ export default function WelcomePage() {
   const problem = prefsProblem(prefs);
   const firstName = me.data?.name?.split(' ')[0];
 
+  // Nothing uploaded yet: the way on is a quiet "skip", not the main button.
+  const skipping = step === 0 && resumeChars === 0;
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <div className="mb-6">
@@ -231,9 +233,12 @@ export default function WelcomePage() {
               type="button"
               onClick={next}
               disabled={step === 1 && problem != null}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors duration-150 hover:bg-accent/85 disabled:opacity-50"
+              className={clsx(
+                'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:opacity-50',
+                skipping ? 'border border-border bg-surface text-text hover:bg-surface-2' : 'bg-accent text-bg hover:bg-accent/85',
+              )}
             >
-              {step === 0 && resumeChars === 0 ? 'Skip' : 'Continue'}
+              {skipping ? 'Skip for now' : 'Continue'}
               <ArrowRight className="size-4" />
             </button>
           ) : (
