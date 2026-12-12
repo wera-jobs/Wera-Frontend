@@ -34,14 +34,14 @@ export function ExtensionPromo() {
   };
   return (
     <section aria-labelledby="ext-promo" className="anim-rise flex items-start gap-3 rounded-card border border-border bg-surface p-4">
-      <Puzzle className="mt-0.5 size-5 shrink-0 text-accent" />
+      <Puzzle className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <h2 id="ext-promo" className="text-sm font-semibold text-text">Fill applications in one click</h2>
         <p className="mt-0.5 max-w-2xl text-xs text-muted">
           The Wera extension for Chrome fills job applications from your details, drafts the open questions, and moves a job to Applied when you
           submit. You check every answer and press submit yourself.
         </p>
-        <Link to={EXTENSION_HELP} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg hover:bg-accent/85">
+        <Link to={EXTENSION_HELP} className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:bg-surface-2">
           Get the extension
         </Link>
       </div>

@@ -10,7 +10,7 @@ import { TuneSuggestions } from '../components/TuneSuggestions';
 import { CHIP_BUTTON, JobCard } from '../components/JobCard';
 import { JobDrawer } from '../components/JobDrawer';
 import { ScoreRing } from '../components/ScoreRing';
-import { StatTile } from '../components/StatTile';
+import { StatStrip, StatTile } from '../components/StatTile';
 import { EarlyBadge, OLD_POSTING_DAYS, OldPostingBadge, PostedAge, StatusPill } from '../components/JobBadges';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/States';
 import { daysUp, jobMeta, relTime, stepId } from '../lib/format';
@@ -96,7 +96,7 @@ function TopPick({ job, passedOver, onOpen, onStatus }: { job: Job; passedOver: 
             </p>
           )}
           <div className="mt-3 text-xs text-faint">
-            {meta || '—'} · <PostedAge job={job} />
+            {meta && `${meta} · `}<PostedAge job={job} />
           </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 whitespace-nowrap sm:w-auto">
@@ -247,8 +247,9 @@ export default function TodayPage() {
         );
       })()}
 
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+      <StatStrip className="grid-cols-2 md:grid-cols-4">
         <StatTile
+          joined
           label="New today"
           value={perDay.length ? perDay[perDay.length - 1].count : count('new')}
           accent
@@ -258,15 +259,16 @@ export default function TodayPage() {
           onClick={() => toggle('new')}
           pressed={filter === 'new'}
         />
-        <StatTile label="Strong fits (80+)" value={count('strong')} sub="to review" onClick={() => toggle('strong')} pressed={filter === 'strong'} />
-        <StatTile label="Sponsor visas" value={count('sponsors')} sub="to review" onClick={() => toggle('sponsors')} pressed={filter === 'sponsors'} />
+        <StatTile joined label="Strong fits (80+)" value={count('strong')} sub="to review" onClick={() => toggle('strong')} pressed={filter === 'strong'} />
+        <StatTile joined label="Sponsor visas" value={count('sponsors')} sub="to review" onClick={() => toggle('sponsors')} pressed={filter === 'sponsors'} />
         <StatTile
+          joined
           label="Applied this week"
           value={weeklyGoal > 0 ? `${stats.data?.applications_per_week ?? 0}/${weeklyGoal}` : (stats.data?.applications_per_week ?? '—')}
           sub={weeklyGoal > 0 && (stats.data?.applications_per_week ?? 0) >= weeklyGoal ? 'Weekly goal met' : 'see your tracker'}
           to="/tracker"
         />
-      </div>
+      </StatStrip>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Posted within">
