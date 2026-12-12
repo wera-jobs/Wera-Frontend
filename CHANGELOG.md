@@ -3,6 +3,19 @@
 ## [0.42.4](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.3...wera-frontend-v0.42.4) (2026-12-12)
 
 
+### Bug Fixes
+
+* **deps:** bump the production group across 1 directory with 5 updates ([a6b2feb](https://github.com/wera-jobs/Wera-Frontend/commit/a6b2feb68ff33a5703baf6e6fdca9737d721e93c))
+
+
+### Reverts
+
+* bring back the accent icon tiles and the accent Up next card ([399d74e](https://github.com/wera-jobs/Wera-Frontend/commit/399d74e7750856587ed5a0e939352d33d6e16676))
+* bring back setup's accent Skip/Continue button and its quiet Choose file ([5ae4015](https://github.com/wera-jobs/Wera-Frontend/commit/5ae4015320ee8863800b2c0afaa4dd99df7885b2))
+* bring back the drawn board and the pipeline pill on the empty tracker ([b3347e9](https://github.com/wera-jobs/Wera-Frontend/commit/b3347e9ae6f8faf54b780b781e871c8973a65825))
+* bring back Today's separate stat cards and the accent extension tip ([ed3e025](https://github.com/wera-jobs/Wera-Frontend/commit/ed3e0259f0e222d75b24b0f6ac5319df8781cd36))
+
+
 ### Documentation
 
 * **design:** record the owner's verdict and drop the rules it overturned ([6291f4a](https://github.com/wera-jobs/Wera-Frontend/commit/6291f4a79b7c0e032acff9b4b32d0b9c971e9c27))
