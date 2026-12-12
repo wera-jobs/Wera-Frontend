@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.42.3](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.2...wera-frontend-v0.42.3) (2026-12-12)
+
+
+### Bug Fixes
+
+* **setup:** make adding a resume the main action and skipping it the quiet one ([05e70eb](https://github.com/wera-jobs/Wera-Frontend/commit/05e70eb3616e7928fe67e7972d5b5f7bd5671f58)), closes [#415](https://github.com/wera-jobs/Wera-Frontend/issues/415)
+* **today:** join the stat tiles into one strip and keep the extension tip secondary ([2124cbb](https://github.com/wera-jobs/Wera-Frontend/commit/2124cbb0e88e48b9831eb391959a0bbcf28b69d9))
+* **today:** show a match with no place by its age alone ([e13a209](https://github.com/wera-jobs/Wera-Frontend/commit/e13a20996210e54511ec15c83719874fc2103273))
+* **tracker:** drop the drawn board and the label pill from the empty tracker ([76b5ca3](https://github.com/wera-jobs/Wera-Frontend/commit/76b5ca37fa72b0c8a30febb93c82ba724af6b4b6)), closes [#414](https://github.com/wera-jobs/Wera-Frontend/issues/414)
+* **ui:** drop accent icon tiles and an em dash the voice guide rules out ([70843e5](https://github.com/wera-jobs/Wera-Frontend/commit/70843e53ab244f21ad9dddc75b73f64f1c89f355))
+
+
+### Documentation
+
+* **design:** add identity, landing benchmark and slop-check skills ([37cfde4](https://github.com/wera-jobs/Wera-Frontend/commit/37cfde41ed2675526a2fc3a5d873135c24ff10ca)), closes [#413](https://github.com/wera-jobs/Wera-Frontend/issues/413)
+
 ## [0.42.2](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.1...wera-frontend-v0.42.2) (2026-12-12)
 
 
