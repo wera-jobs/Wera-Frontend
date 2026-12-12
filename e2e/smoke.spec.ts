@@ -10,6 +10,8 @@ const PAGES = [
   ['/sponsorship', 'Sponsorship'],
   ['/interview', 'Interview prep'],
   ['/community', 'Community'],
+  ['/community/new', 'Write a post'],
+  ['/ask', 'Ask Wera'],
   ['/profile', 'Erin Example'],
   ['/profile/resume', 'Erin Example'],
   ['/settings', 'Settings'],
@@ -19,7 +21,7 @@ const PAGES = [
 // Every page loads without errors, fits the screen and passes axe (WCAG 2 A and AA),
 // in light and dark, on desktop and on a phone.
 test('every page renders', async ({ page }) => {
-  // 22 page loads, each with an axe scan: more than the default minute on a slow CI runner.
+  // 26 page loads, each with an axe scan: more than the default minute on a slow CI runner.
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
