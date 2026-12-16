@@ -10,7 +10,7 @@ Wera collects public job postings, ranks and scores them for you, shows public s
 
 ## Your account
 
-You must be at least 18, able to form a binding contract, and give accurate details. Keep your password private. You are responsible for what happens under your account. Tell us at [jessechumo@gmail.com](mailto:jessechumo@gmail.com) if you think someone else has accessed it.
+You must be at least 18, able to form a binding contract, and give accurate details. Keep your password private. You are responsible for what happens under your account. Tell us at [support@wera-jobs.com](mailto:support@wera-jobs.com) if you think someone else has accessed it.
 
 ## Your content
 
@@ -78,4 +78,4 @@ We may update these terms. We will post the new version and, if a change matters
 
 ## Contact
 
-Wera, Texas, United States. Questions: [jessechumo@gmail.com](mailto:jessechumo@gmail.com).
+Wera, Texas, United States. Questions: [support@wera-jobs.com](mailto:support@wera-jobs.com).

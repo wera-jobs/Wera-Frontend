@@ -76,4 +76,4 @@ Go to Settings and choose Delete account. Your profile, matches, tracker, letter
 
 ## Still stuck?
 
-Write to [jessechumo@gmail.com](mailto:jessechumo@gmail.com) and tell us what happened.
+Write to [support@wera-jobs.com](mailto:support@wera-jobs.com) and tell us what happened.

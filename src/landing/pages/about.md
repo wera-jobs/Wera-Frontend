@@ -21,4 +21,4 @@ Wera is in a free pilot. Some features, like the Chrome extension, are open only
 
 ## Get in touch
 
-Questions, ideas or problems: write to [jessechumo@gmail.com](mailto:jessechumo@gmail.com). We read every message.
+Questions, ideas or problems: write to [support@wera-jobs.com](mailto:support@wera-jobs.com). We read every message.

@@ -28,4 +28,4 @@ Vercel and Cloudflare carry our traffic. Neither sets cookies on wera-jobs.com i
 
 ## Contact
 
-Questions: [jessechumo@gmail.com](mailto:jessechumo@gmail.com).
+Questions: [support@wera-jobs.com](mailto:support@wera-jobs.com).

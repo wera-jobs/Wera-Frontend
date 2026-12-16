@@ -1,4 +1,4 @@
-For interviews, data questions and anything else, write to [jessechumo@gmail.com](mailto:jessechumo@gmail.com).
+For interviews, data questions and anything else, write to [support@wera-jobs.com](mailto:support@wera-jobs.com).
 
 ## Wera in brief
 
