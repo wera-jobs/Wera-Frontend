@@ -13,7 +13,7 @@ Your data is stored on servers we run in the United States, and only the people 
 
 ## Report a vulnerability
 
-Email [jessechumo@gmail.com](mailto:jessechumo@gmail.com) with what you found, the steps to reproduce it and the impact you expect. Please do not open a public issue.
+Email [support@wera-jobs.com](mailto:support@wera-jobs.com) with what you found, the steps to reproduce it and the impact you expect. Please do not open a public issue.
 
 - We reply within 3 business days.
 - We confirm or rule out the issue and tell you what we plan to do.

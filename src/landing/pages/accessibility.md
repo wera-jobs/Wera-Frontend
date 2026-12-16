@@ -14,4 +14,4 @@ We have not had an independent audit. The job tracker's drag and drop has a stat
 
 ## Tell us
 
-If something does not work for you, email [jessechumo@gmail.com](mailto:jessechumo@gmail.com). We will reply within 5 business days and work with you on a solution.
+If something does not work for you, email [support@wera-jobs.com](mailto:support@wera-jobs.com). We will reply within 5 business days and work with you on a solution.

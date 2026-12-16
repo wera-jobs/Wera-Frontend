@@ -1,4 +1,4 @@
-Write to [jessechumo@gmail.com](mailto:jessechumo@gmail.com) for anything about Wera: help with your account, privacy requests, security reports, press and partnerships.
+Write to [support@wera-jobs.com](mailto:support@wera-jobs.com) for anything about Wera: help with your account, privacy requests, security reports, press and partnerships.
 
 To help us answer quickly:
 

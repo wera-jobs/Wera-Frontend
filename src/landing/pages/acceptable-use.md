@@ -21,4 +21,4 @@ Wera is for job seekers. Do not use it to collect candidates' data or to contact
 
 ## Reporting
 
-Report abuse to [jessechumo@gmail.com](mailto:jessechumo@gmail.com). Report security issues as our [security page](/security) describes.
+Report abuse to [support@wera-jobs.com](mailto:support@wera-jobs.com). Report security issues as our [security page](/security) describes.
