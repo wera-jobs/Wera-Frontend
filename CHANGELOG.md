@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.1](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.43.0...wera-frontend-v0.43.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **landing:** replace personal Gmail with support@wera-jobs.com ([#430](https://github.com/wera-jobs/Wera-Frontend/issues/430)) ([0bbc497](https://github.com/wera-jobs/Wera-Frontend/commit/0bbc49704eebb9730b720417851f08c8580eac97))
+
 ## [0.43.0](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.42.4...wera-frontend-v0.43.0) (2026-12-12)
 
 
