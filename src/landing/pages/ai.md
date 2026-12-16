@@ -34,4 +34,4 @@ You can edit every draft, turn off AI answers and drafted answers in the extensi
 
 ## Questions
 
-Write to [jessechumo@gmail.com](mailto:jessechumo@gmail.com).
+Write to [support@wera-jobs.com](mailto:support@wera-jobs.com).

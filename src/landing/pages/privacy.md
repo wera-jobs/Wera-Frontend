@@ -89,7 +89,7 @@ Deleted data can remain in our database backups for up to 30 days, until those b
 - **Email:** turn digests off in Settings. Security messages are always sent.
 - **Extension:** turn off Remember my answers in its settings, or disconnect a browser in Settings.
 
-Depending on where you live, you may have further rights to access, correct, delete or move your data, to object to or limit how we use it, and to not be discriminated against for using these rights. California residents have these rights under the CCPA. To use them, email [jessechumo@gmail.com](mailto:jessechumo@gmail.com). We reply within 30 days. You can also complain to your local data protection authority.
+Depending on where you live, you may have further rights to access, correct, delete or move your data, to object to or limit how we use it, and to not be discriminated against for using these rights. California residents have these rights under the CCPA. To use them, email [support@wera-jobs.com](mailto:support@wera-jobs.com). We reply within 30 days. You can also complain to your local data protection authority.
 
 ## Automated decisions
 
@@ -113,4 +113,4 @@ We will post changes here and update the date. If a change matters, we will tell
 
 ## Contact
 
-Wera, Texas, United States. Privacy questions: [jessechumo@gmail.com](mailto:jessechumo@gmail.com).
+Wera, Texas, United States. Privacy questions: [support@wera-jobs.com](mailto:support@wera-jobs.com).

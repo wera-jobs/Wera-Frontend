@@ -26,4 +26,4 @@ Posts are visible to all Wera users. Leave out anything that identifies you if y
 
 ## Reporting
 
-To report a post or appeal a decision, write to [jessechumo@gmail.com](mailto:jessechumo@gmail.com).
+To report a post or appeal a decision, write to [support@wera-jobs.com](mailto:support@wera-jobs.com).
