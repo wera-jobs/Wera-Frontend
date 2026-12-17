@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2, Puzzle } from 'lucide-react';
 import { api, errorMessage } from '../api/client';
 import { EXTENSION_HELP } from '../components/ExtensionPromo';
@@ -14,6 +14,8 @@ import { useDocumentTitle } from '../lib/useDocumentTitle';
 export default function ConnectExtensionPage() {
   useDocumentTitle('Connect Wera for Chrome');
   const version = useExtension();
+  // A new account comes here first and goes on to setup (#435).
+  const next = (useLocation().state as { next?: string } | null)?.next;
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
   const [problem, setProblem] = useState('');
 
@@ -49,7 +51,9 @@ export default function ConnectExtensionPage() {
         {state === 'done' ? (
           <>
             <h1 className="text-lg font-semibold text-text">Wera for Chrome is connected</h1>
-            <p className="text-sm text-muted">Go back to the job you were on and press Autofill. You can close this tab.</p>
+            <p className="text-sm text-muted">
+              {next ? 'Next, add your resume so Autofill has something to fill in.' : 'Go back to the job you were on and press Autofill. You can close this tab.'}
+            </p>
             <p className="text-xs text-faint">Disconnect it any time in Settings › Connections.</p>
           </>
         ) : !version ? (
@@ -75,9 +79,18 @@ export default function ConnectExtensionPage() {
             {problem && <p className="text-xs text-bad">{problem}</p>}
           </>
         )}
-        <Link to="/" className="block text-xs text-muted hover:text-text">
-          Go to your dashboard
-        </Link>
+        {next ? (
+          <Link
+            to={next}
+            className={state === 'done' ? 'inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg hover:bg-accent/85' : 'block text-xs text-muted hover:text-text'}
+          >
+            {state === 'done' ? 'Set up your account' : 'Set up your account first'}
+          </Link>
+        ) : (
+          <Link to="/" className="block text-xs text-muted hover:text-text">
+            Go to your dashboard
+          </Link>
+        )}
       </div>
     </main>
   );
