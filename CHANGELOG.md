@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.43.2](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.43.1...wera-frontend-v0.43.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **auth:** connect the extension after signing up from it ([872d887](https://github.com/wera-jobs/Wera-Frontend/commit/872d8875bb83201cc667f835b89f530282031052))
+* **auth:** connect the extension after signing up from it ([704f6de](https://github.com/wera-jobs/Wera-Frontend/commit/704f6dedab9c377a7762621dcae0f97c6b18fb1d)), refs [#435](https://github.com/wera-jobs/Wera-Frontend/issues/435)
+
 ## [0.43.1](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.43.0...wera-frontend-v0.43.1) (2026-12-16)
 
 
