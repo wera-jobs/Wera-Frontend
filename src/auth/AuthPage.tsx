@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { useAuthConfig, useAuthMutation, useMe } from '../api/auth';
 import { errorOrNull } from '../api/client';
@@ -10,28 +10,41 @@ import { INPUT_CLS } from '../lib/styles';
 import { Field } from '../components/Field';
 import { GoogleSignIn } from './GoogleButton';
 
+/**
+ * Where to go after logging in or signing up. A new account goes to setup,
+ * except when it was made to connect the extension: connect first, then
+ * set up (#435).
+ */
+function afterAuth(mode: 'login' | 'signup', from: string): [string, { replace: true; state?: { next: string } }] {
+  if (mode === 'login') return [from, { replace: true }];
+  if (from === '/connect-extension') return [from, { replace: true, state: { next: '/welcome' } }];
+  return ['/welcome', { replace: true }];
+}
+
 /** Login and signup share one card; `mode` picks the form. */
 export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   useDocumentTitle(mode === 'login' ? 'Log in' : 'Sign up');
   const me = useMe();
   const auth = useAuthMutation(mode);
-  const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  // Switching between log in and sign up keeps where the user was going.
+  const keep = from === '/' ? undefined : { from };
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const emailRef = useRef<HTMLInputElement>(null);
   const mailEnabled = useAuthConfig().data?.mail_enabled ?? false;
 
-  if (me.data) return <Navigate to={from} replace />;
+  // Signed in already, or just now: the answer sets the cached user, so
+  // this sends the user on (a new account to setup, #435).
+  if (me.data) {
+    const [to, opts] = auth.isSuccess ? afterAuth(mode, from) : [from, { replace: true as const }];
+    return <Navigate to={to} {...opts} />;
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    auth.mutate(
-      { email, password, name: mode === 'signup' ? name : undefined },
-      // New accounts go straight to profile setup.
-      { onSuccess: () => void navigate(mode === 'signup' ? '/welcome' : from, { replace: true }) },
-    );
+    auth.mutate({ email, password, name: mode === 'signup' ? name : undefined });
   };
   const error =
     errorOrNull(auth.error);
@@ -123,14 +136,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           {mode === 'login' ? (
             <>
               New here?{' '}
-              <Link to="/signup" className="font-medium text-accent underline decoration-current/40 underline-offset-2 hover:decoration-current">
+              <Link to="/signup" state={keep} className="font-medium text-accent underline decoration-current/40 underline-offset-2 hover:decoration-current">
                 Create an account
               </Link>
             </>
           ) : (
             <>
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-accent underline decoration-current/40 underline-offset-2 hover:decoration-current">
+              <Link to="/login" state={keep} className="font-medium text-accent underline decoration-current/40 underline-offset-2 hover:decoration-current">
                 Log in
               </Link>
             </>
