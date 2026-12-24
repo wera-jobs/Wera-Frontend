@@ -96,7 +96,7 @@ export default function AskPage() {
             </button>
           )}
         </div>
-        <AssistantChat key={id ?? 'new'} threadId={id} onThread={open} className="min-h-0 flex-1" />
+        <AssistantChat threadId={id} onThread={open} className="min-h-0 flex-1" />
       </div>
     </div>
   );

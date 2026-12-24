@@ -72,7 +72,7 @@ export function TrackerList({
   statuses: AppStatus[];
   matches: (job: Job) => boolean;
   onOpen: (id: number) => void;
-  onStatus: (id: number, status: AppStatus | null) => void;
+  onStatus: (job: Job, status: AppStatus | null) => void;
 }) {
   // The column list changes length ("Show not interested"), so one
   // useQueries call, never a hook per status.
@@ -101,7 +101,7 @@ export function ArchivedList({
 }: {
   matches: (job: Job) => boolean;
   onOpen: (id: number) => void;
-  onStatus: (id: number, status: AppStatus | null) => void;
+  onStatus: (job: Job, status: AppStatus | null) => void;
 }) {
   const { data, isLoading, isError, error, refetch } = useJobs({ archived: 1, limit: 200, sort: 'newest' });
   if (isLoading) return <Skeleton className="h-40 w-full" />;
@@ -135,7 +135,7 @@ function SortBtn({ k, label, active, onSort }: { k: SortKey; label: string; acti
   );
 }
 
-function Rows({ jobs, empty, onOpen, onStatus }: { jobs: Job[]; empty: string; onOpen: (id: number) => void; onStatus: (id: number, status: AppStatus | null) => void }) {
+function Rows({ jobs, empty, onOpen, onStatus }: { jobs: Job[]; empty: string; onOpen: (id: number) => void; onStatus: (job: Job, status: AppStatus | null) => void }) {
   const [sort, setSort] = useState<SortKey>('default');
   const [desc, setDesc] = useState(false);
 
@@ -198,7 +198,7 @@ function Rows({ jobs, empty, onOpen, onStatus }: { jobs: Job[]; empty: string; o
                 {job.fit_score ?? '—'}
               </td>
               <td className="hidden px-3 py-2 sm:table-cell">
-                <StatusSelect value={job.application_status} onChange={(s) => onStatus(job.id, s)} label={`Status for ${job.title}`} />
+                <StatusSelect value={job.application_status} onChange={(s) => onStatus(job, s)} label={`Status for ${job.title}`} />
               </td>
               <td className="hidden truncate px-3 py-2 text-muted lg:table-cell">{payText(job, true) || '—'}</td>
               <td className="hidden px-3 py-2 md:table-cell">

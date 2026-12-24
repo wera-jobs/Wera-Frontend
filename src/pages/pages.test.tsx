@@ -3,7 +3,7 @@ import { breakScoreTies } from '../lib/format';
 // interaction works. Network calls go to stubApi (src/test/fixtures.ts).
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -360,6 +360,43 @@ describe('other pages', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
     expect(text).toHaveValue(saved);
     expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
+  });
+
+  it('Profile: what is typed while a save is on its way stays, unsaved (#444)', async () => {
+    let finish = () => {};
+    stubApi({
+      'PUT /api/profile': (init) => {
+        const sent = JSON.parse(init?.body as string) as Record<string, unknown>;
+        return new Promise((ok) => {
+          finish = () => ok({ resume_chars: 1200, updated_at: null, ...sent });
+        });
+      },
+    });
+    renderApp(<ProfilePage />);
+    const text = await screen.findByLabelText('Profile text');
+    await userEvent.type(text, ' one');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.type(text, ' two');
+    finish();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled());
+    expect((text as HTMLTextAreaElement).value).toMatch(/ one two$/);
+    expect(screen.getByText('You have unsaved changes.')).toBeInTheDocument();
+  });
+
+  it('Profile: a new draft asks before it replaces the text (#444)', async () => {
+    let drafts = 0;
+    stubApi({ 'POST /api/profile/draft': () => (drafts++, { markdown: 'A fresh draft' }) });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderApp(<ProfilePage />);
+    const text = await screen.findByLabelText('Profile text');
+    const before = (text as HTMLTextAreaElement).value;
+    await userEvent.click(screen.getByRole('button', { name: /Redraft from my resume/ }));
+    expect(drafts).toBe(0);
+    expect(text).toHaveValue(before);
+    confirm.mockReturnValue(true);
+    await userEvent.click(screen.getByRole('button', { name: /Redraft from my resume/ }));
+    await waitFor(() => expect(text).toHaveValue('A fresh draft'));
+    confirm.mockRestore();
   });
 
   it('Profile: text over the limit cannot be saved, and says by how much', async () => {

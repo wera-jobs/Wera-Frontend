@@ -4,7 +4,7 @@ import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable,
   useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core';
-import { useJobs, useUpdateApplication } from '../api/hooks';
+import { useJobs, useStatusWithUndo, useUpdateApplication } from '../api/hooks';
 import type { AppStatus, Job } from '../api/types';
 import { AutofilledBadge, ClosedBadge } from '../components/JobBadges';
 import { AddJobDialog } from '../components/AddJobDialog';
@@ -77,7 +77,7 @@ function KanbanCard({
   /** Position in the column; drives the staggered entrance delay. */
   index?: number;
   onOpen: (id: number) => void;
-  onStatus: (id: number, status: AppStatus | null) => void;
+  onStatus: (job: Job, status: AppStatus | null) => void;
 }) {
   const verdict = verdictOf(job.fit_score);
   const [now] = useState(() => Date.now());
@@ -137,7 +137,7 @@ function KanbanCard({
       <div className="mt-2 flex items-center gap-1.5">
         <StatusSelect
           value={job.application_status}
-          onChange={(s) => onStatus(job.id, s)}
+          onChange={(s) => onStatus(job, s)}
           className="min-w-0 flex-1"
           label={`Status for ${job.title}`}
         />
@@ -378,7 +378,7 @@ function Column({
   /** On a phone one stage shows at a time; wider screens show the whole board. */
   shownOnPhone: boolean;
   onOpen: (id: number) => void;
-  onStatus: (id: number, status: AppStatus | null) => void;
+  onStatus: (job: Job, status: AppStatus | null) => void;
 }) {
   const { data, isLoading, isError, error, refetch } = useJobs({ status, limit: 100, sort: 'newest' });
   const { setNodeRef, isOver } = useDroppable({ id: status });
@@ -453,15 +453,19 @@ export default function TrackerPage() {
   );
 
   // Moving a job to Interviewing offers its interview prep in one click.
-  const onStatus = (id: number, status: AppStatus | null) =>
+  // Removing one says so, with Undo: it takes the notes, contact and interviews with it.
+  const setWithUndo = useStatusWithUndo();
+  const onStatus = (job: Job, status: AppStatus | null) => {
+    if (status == null) return setWithUndo(job, null);
     update.mutate(
-      { id, status },
+      { id: job.id, status },
       {
         onSuccess: () => {
-          if (status === 'interviewing') toast.success('Moved to Interviewing.', { label: 'Prepare for it', run: () => openJob(id, 'prep') });
+          if (status === 'interviewing') toast.success('Moved to Interviewing.', { label: 'Prepare for it', run: () => openJob(job.id, 'prep') });
         },
       },
     );
+  };
 
   const columns = showNI ? [...COLUMNS, 'not_interested' as AppStatus] : COLUMNS;
   const empty = useNothingTracked();
@@ -474,7 +478,7 @@ export default function TrackerPage() {
     const job = e.active.data.current?.job as Job | undefined;
     const over = e.over ? String(e.over.id) : '';
     const to = (over.startsWith('bar:') ? over.slice(4) : over) as AppStatus | '';
-    if (job && to && to !== job.application_status) onStatus(job.id, to);
+    if (job && to && to !== job.application_status) onStatus(job, to);
   };
 
   return (

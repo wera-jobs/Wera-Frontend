@@ -134,6 +134,30 @@ describe('tracker data', () => {
     await waitFor(() => expect(patched).toContainEqual({ archived: true }));
   });
 
+  it('Remove from tracker offers Undo, which puts the application back whole (#445)', async () => {
+    const job = { ...base, id: 803, title: 'Slip Role', company: 'Globex', application_status: 'applied' as const, application_notes: 'Met Sam' };
+    const calls: string[] = [];
+    let on = true;
+    stubApi({
+      'GET /api/jobs': (_init, url) => {
+        const jobs = on && url.searchParams.get('status') === 'applied' ? [job] : [];
+        return { ...fixtures.jobs, total: jobs.length, jobs };
+      },
+      [`DELETE /api/jobs/${job.id}/application`]: () => (calls.push('remove'), (on = false), { ...fixtures.job, ...job, application_status: null }),
+      [`POST /api/jobs/${job.id}/application/restore`]: () => (calls.push('restore'), (on = true), { ...fixtures.job, ...job }),
+    });
+    renderApp(
+      <>
+        <TrackerPage />
+        <Toasts />
+      </>,
+    );
+    await userEvent.selectOptions(await screen.findByLabelText('Status for Slip Role'), 'Remove from tracker');
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(await screen.findByLabelText('Status for Slip Role')).toHaveValue('applied');
+    expect(calls).toEqual(['remove', 'restore']);
+  });
+
   it('offers interview prep in one click when a job moves to Interviewing', async () => {
     const job = { ...base, id: 802, title: 'Prep Role', company: 'Globex', application_status: 'applied' as const };
     let status: string = 'applied';
