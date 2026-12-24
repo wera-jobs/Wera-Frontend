@@ -6,7 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link, useParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { ArrowLeft, BookOpen, Check, Clock, Code2, FilePlus, FileText, Folder, Lightbulb, LoaderCircle, Lock, Mail, MessageCircleQuestion, Play, Send, X } from 'lucide-react';
-import { errorMessage } from '../api/client';
+import { ApiError, errorMessage } from '../api/client';
 import {
   askDebug,
   runDebugTests,
@@ -58,6 +58,10 @@ function byFolder(paths: string[]) {
   }
   return out;
 }
+
+const RETRY_MS = 10_000;
+/** Worth another try: no answer, a busy or failing server. Not a refusal, such as an attempt already submitted. */
+const retryable = (e: unknown) => !(e instanceof ApiError) || e.status >= 500 || e.status === 429 || e.status === 408;
 
 type SaveState = 'saved' | 'saving' | 'failed';
 
@@ -232,20 +236,39 @@ function Workspace({ a }: { a: DebugAttempt }) {
   // Save as the user types (a moment after they stop), so a reload loses nothing.
   const dirty = useRef(false);
   const [saved, setSaved] = useState<SaveState>('saved');
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!dirty.current) return;
+    // A failed save is tried again (#450), more slowly than a first one.
     const t = setTimeout(() => {
-      dirty.current = false;
-      saveDebugFiles(a.id, filesRef.current).then(
-        () => setSaved((s) => (dirty.current ? s : 'saved')),
-        () => setSaved('failed'),
+      const sent = filesRef.current;
+      saveDebugFiles(a.id, sent).then(
+        () => {
+          // Typed on since: that change saves itself in a moment.
+          if (filesRef.current !== sent) return;
+          dirty.current = false;
+          setSaved('saved');
+        },
+        (e: unknown) => {
+          setSaved('failed');
+          if (retryable(e)) setTries((n) => n + 1);
+        },
       );
-    }, 1500);
+    }, tries > 0 ? RETRY_MS : 1500);
     return () => clearTimeout(t);
-  }, [files, a.id]);
+  }, [files, tries, a.id]);
+  // Back online: save at once.
+  useEffect(() => {
+    const online = () => {
+      if (dirty.current) setTries(0);
+    };
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, []);
 
   const edit = useCallback((v: string) => {
     dirty.current = true;
+    setTries(0);
     setSaved('saving');
     setFiles((f) => ({ ...f, [open]: v }));
   }, [open]);
@@ -262,10 +285,13 @@ function Workspace({ a }: { a: DebugAttempt }) {
     setRunning(true);
     setSide('tests');
     try {
-      setRun(await runDebugTests(a.id, filesRef.current));
+      const sent = filesRef.current;
+      setRun(await runDebugTests(a.id, sent));
       // A run saves the files too.
-      dirty.current = false;
-      setSaved('saved');
+      if (filesRef.current === sent) {
+        dirty.current = false;
+        setSaved('saved');
+      }
     } catch (e) {
       toast.error(errorMessage(e, 'The tests could not run'));
     } finally {
@@ -277,14 +303,20 @@ function Workspace({ a }: { a: DebugAttempt }) {
     submit.mutate({ files: filesRef.current, notes }, { onError: (e) => toast.error(errorMessage(e, 'Could not submit')) });
   }, [submit, notes]);
 
-  // Time's up: submit what is there.
-  const autoSent = useRef(false);
+  // Time's up: submit what is there, again after a while when it fails (#450).
+  // The clock's tick runs this effect each second.
+  const nextSend = useRef(0);
   useEffect(() => {
-    if (left <= 0 && !autoSent.current && !submit.isPending) {
-      autoSent.current = true;
-      submit.mutate({ files: filesRef.current, notes });
-    }
-  }, [left, submit, notes]);
+    if (left > 0 || submit.isPending || submit.isSuccess || now < nextSend.current) return;
+    const first = nextSend.current === 0;
+    nextSend.current = now + RETRY_MS;
+    submit.mutate({ files: filesRef.current, notes }, {
+      onError: (e) => {
+        if (!retryable(e)) nextSend.current = Infinity;
+        if (first || !retryable(e)) toast.error(`${errorMessage(e, 'Could not submit')}${retryable(e) ? '. Trying again until it goes through; keep this page open.' : ''}`);
+      },
+    });
+  }, [left, now, submit, notes]);
 
   const hint = async (bug: string) => {
     setBusy(bug);
