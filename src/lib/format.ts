@@ -266,3 +266,20 @@ export function breakScoreTies<T extends { fit_score: number | null; skills_matc
     })
     .map(({ j }) => j);
 }
+
+/** The user's own calendar day of a time, as a date input wants it (YYYY-MM-DD). */
+export function dayValue(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** An amount as people write it: 165000, $165,000, 165k, 1.2m, 10%. Null when empty, undefined when it can't be read. */
+export function amount(s: string): number | null | undefined {
+  const t = s.trim().toLowerCase().replace(/[$€£%\s]/g, '');
+  if (!t) return null;
+  const m = /^(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)(k|m)?$/.exec(t);
+  if (!m) return undefined;
+  const n = Number(/^\d{1,3}(?:[.,]\d{3})+$/.test(m[1]) ? m[1].replace(/[.,]/g, '') : m[1].replace(',', '.'));
+  return n * (m[2] === 'k' ? 1_000 : m[2] === 'm' ? 1_000_000 : 1);
+}

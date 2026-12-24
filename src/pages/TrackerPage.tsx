@@ -4,7 +4,7 @@ import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection, useDraggable,
   useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core';
-import { useJobs, useStatusWithUndo, useUpdateApplication } from '../api/hooks';
+import { useStatusWithUndo, useTracked, useUpdateApplication } from '../api/hooks';
 import type { AppStatus, Job } from '../api/types';
 import { AutofilledBadge, ClosedBadge } from '../components/JobBadges';
 import { AddJobDialog } from '../components/AddJobDialog';
@@ -15,17 +15,16 @@ import { StatusSelect } from '../components/StatusSelect';
 import { ArchivedList, NextStep, TrackerList, Upcoming } from '../components/TrackerExtras';
 import { ContactsView, OffersView } from '../components/TrackerCrmViews';
 import { Progress } from '../components/Progress';
-import { api, errorMessage } from '../api/client';
+import { errorMessage } from '../api/client';
 import { Skeleton } from '../components/States';
 import { payText, relTime, verdictColor, verdictOf } from '../lib/format';
 import { toast } from '../lib/toast';
 import { queueJobs, useExtension } from '../lib/extension';
-import { trackerCSV } from '../lib/csv';
+import { exportJobs } from '../lib/exportJobs';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import clsx from 'clsx';
 import { Archive, Clock, DollarSign, Download, ExternalLink, EyeOff, KanbanSquare, List, Plus, Search, TrendingUp, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { JobList } from '../api/types';
 
 const COLUMNS: AppStatus[] = ['saved', 'applied', 'interviewing', 'offer', 'rejected'];
 
@@ -48,24 +47,8 @@ const COLUMN_DOT: Record<AppStatus, string> = {
 };
 
 const STALE_DAYS = 14;
-
-/** Downloads every tracked application in the shown stages that matches the search, as CSV. */
-async function exportTrackerCsv(statuses: AppStatus[], keep: (job: Job) => boolean) {
-  try {
-    const rows: Job[] = [];
-    for (const status of statuses) {
-      const { jobs } = await api<JobList>(`/api/jobs?status=${status}&limit=200&offset=0`);
-      rows.push(...jobs.filter(keep));
-    }
-    const url = URL.createObjectURL(new Blob([trackerCSV(rows)], { type: 'text/csv' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'wera-tracker.csv' });
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success(`Exported ${rows.length} application${rows.length === 1 ? '' : 's'}.`);
-  } catch (e) {
-    toast.error(`Couldn't export: ${errorMessage(e)}`);
-  }
-}
+/** How many cards a column shows at first, and how many more each "Show more" adds. */
+const CARDS = 50;
 
 function KanbanCard({
   job,
@@ -220,7 +203,7 @@ const collision: CollisionDetection = (args) => {
 /** True once every column has loaded and none holds a job. */
 function useNothingTracked() {
   // The same queries the columns make: shared from the cache, no extra requests.
-  const results = COLUMNS.map((status) => useJobs({ status, limit: 100, sort: 'newest' })); // eslint-disable-line react-hooks/rules-of-hooks -- fixed list
+  const results = COLUMNS.map((status) => useTracked(status)); // eslint-disable-line react-hooks/rules-of-hooks -- fixed list
   return results.every((r) => r.data && r.data.jobs.length === 0);
 }
 
@@ -326,7 +309,7 @@ const matches = (job: Job, query: string) => {
 
 /** One stage's tab on a phone, with how many applications it holds (the column's own query, shared from the cache). */
 function StageTab({ status, query, selected, onSelect }: { status: AppStatus; query: string; selected: boolean; onSelect: () => void }) {
-  const { data } = useJobs({ status, limit: 100, sort: 'newest' });
+  const { data } = useTracked(status);
   const n = (data?.jobs ?? []).filter((j) => matches(j, query)).length;
   return (
     <button
@@ -380,8 +363,9 @@ function Column({
   onOpen: (id: number) => void;
   onStatus: (job: Job, status: AppStatus | null) => void;
 }) {
-  const { data, isLoading, isError, error, refetch } = useJobs({ status, limit: 100, sort: 'newest' });
+  const { data, isLoading, isError, error, refetch } = useTracked(status);
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  const [shown, setShown] = useState(CARDS);
   const jobs = (data?.jobs ?? []).filter((j) => matches(j, query));
   const extension = useExtension();
   return (
@@ -421,9 +405,20 @@ function Column({
         ) : jobs.length === 0 ? (
           <p className="px-1 py-4 text-center text-[11px] text-faint">{query.trim() ? 'No match for your search' : 'Nothing here yet'}</p>
         ) : (
-          jobs.map((job, i) => (
-            <DraggableCard key={job.id} job={job} index={i} onOpen={onOpen} onStatus={onStatus} />
-          ))
+          <>
+            {jobs.slice(0, shown).map((job, i) => (
+              <DraggableCard key={job.id} job={job} index={i % CARDS} onOpen={onOpen} onStatus={onStatus} />
+            ))}
+            {jobs.length > shown && (
+              <button
+                type="button"
+                onClick={() => setShown((n) => n + CARDS)}
+                className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-muted hover:border-accent/40 hover:text-text"
+              >
+                Show more ({jobs.length - shown} left)
+              </button>
+            )}
+          </>
         )}
       </div>
     </section>
@@ -541,7 +536,7 @@ export default function TrackerPage() {
           {!empty && (
             <button
               type="button"
-              onClick={() => void exportTrackerCsv(columns, (j) => matches(j, query))}
+              onClick={() => void exportJobs(columns, 'wera-tracker.csv', (j) => matches(j, query))}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/40 hover:text-text"
             >
               <Download className="size-3.5" /> Export CSV

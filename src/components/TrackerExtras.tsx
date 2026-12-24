@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { ArrowUpDown, CalendarClock } from 'lucide-react';
 import clsx from 'clsx';
-import { useQueries } from '@tanstack/react-query';
-import { jobsQuery, useJobs, useUpcomingEvents } from '../api/hooks';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { trackedQuery, useUpcomingEvents } from '../api/hooks';
 import type { AppStatus, Job } from '../api/types';
 import { eventKindLabel, resumeText, whenText } from '../lib/events';
 import { payText, relTime, verdictColor, verdictOf } from '../lib/format';
@@ -76,7 +76,7 @@ export function TrackerList({
 }) {
   // The column list changes length ("Show not interested"), so one
   // useQueries call, never a hook per status.
-  const results = useQueries({ queries: statuses.map((status) => jobsQuery({ status, limit: 100, sort: 'newest' })) });
+  const results = useQueries({ queries: statuses.map((status) => trackedQuery({ status })) });
   if (results.some((r) => r.isLoading)) return <Skeleton className="h-40 w-full" />;
   // A stage that failed to load is not an empty stage.
   const failed = results.filter((r) => r.isError && !r.data);
@@ -103,7 +103,7 @@ export function ArchivedList({
   onOpen: (id: number) => void;
   onStatus: (job: Job, status: AppStatus | null) => void;
 }) {
-  const { data, isLoading, isError, error, refetch } = useJobs({ archived: 1, limit: 200, sort: 'newest' });
+  const { data, isLoading, isError, error, refetch } = useQuery(trackedQuery({ archived: 1 }));
   if (isLoading) return <Skeleton className="h-40 w-full" />;
   if (isError && !data) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
   const jobs = (data?.jobs ?? []).filter(matches);
