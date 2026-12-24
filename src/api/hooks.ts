@@ -186,13 +186,17 @@ export const inReview = (status: AppStatus | null | undefined) => status == null
 /**
  * Sets a job's status (null takes it off the tracker). Every cached list
  * changes at once: the tracker's columns move the job, and Today drops a
- * job once it is applied to or dismissed.
+ * job once it is applied to or dismissed. restore undoes a removal: the
+ * server puts the application back whole, with its dates, contact and
+ * interviews.
  */
 export function useUpdateApplication() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { id: number; status: AppStatus | null; notes?: string; reason?: DismissReason }) =>
-      v.status == null
+    mutationFn: (v: { id: number; status: AppStatus | null; notes?: string; reason?: DismissReason; restore?: boolean }) =>
+      v.restore
+        ? api<JobDetail>(`/api/jobs/${v.id}/application/restore`, { method: 'POST' })
+        : v.status == null
         ? api<JobDetail>(`/api/jobs/${v.id}/application`, { method: 'DELETE' })
         : api<JobDetail>(`/api/jobs/${v.id}/application`, {
             method: 'PUT',
@@ -281,7 +285,7 @@ export function useStatusWithUndo() {
     if (before === status) return;
     const undo = {
       label: 'Undo',
-      run: () => update.mutate({ id: job.id, status: before, notes: job.application_notes ?? undefined }),
+      run: () => update.mutate({ id: job.id, status: before, notes: job.application_notes ?? undefined, restore: status == null }),
     };
     const why =
       status === 'not_interested'
