@@ -44,6 +44,10 @@ export function CoverLetterPanel({
 
   const name = me.data?.name || me.data?.email || '';
   const generate = () => write.mutate(undefined, { onError: (e) => toast.error(errorMessage(e)) });
+  // A new letter replaces the user's own edits for good.
+  const rewrite = () => {
+    if (!letter.data?.edited || window.confirm('Write a new letter? It replaces the one you edited.')) generate();
+  };
   const writing = write.isPending && write.variables === undefined;
 
   if (letter.isLoading) return <div className="skeleton h-96 w-full" />;
@@ -88,7 +92,7 @@ export function CoverLetterPanel({
             >
               {write.isPending ? 'Saving…' : 'Save'}
             </button>
-            <button onClick={() => setEditing(false)} className="rounded-lg px-3 py-1.5 text-xs text-muted hover:text-text">
+            <button onClick={() => (!unsaved || window.confirm('Discard your changes to the letter?')) && setEditing(false)} className="rounded-lg px-3 py-1.5 text-xs text-muted hover:text-text">
               Cancel
             </button>
           </>
@@ -116,7 +120,7 @@ export function CoverLetterPanel({
               disabled={writing || downloading}
               spin={downloading}
             />
-            <ToolButton icon={writing ? LoaderCircle : RefreshCw} label={writing ? 'Writing…' : 'Rewrite'} onClick={generate} disabled={writing} spin={writing} />
+            <ToolButton icon={writing ? LoaderCircle : RefreshCw} label={writing ? 'Writing…' : 'Rewrite'} onClick={rewrite} disabled={writing} spin={writing} />
           </>
         )}
         {letter.data?.edited && !editing && <span className="ml-auto text-[11px] text-faint">Edited by you</span>}
