@@ -211,7 +211,7 @@ export interface JobList {
   /** Today only: true while a scoring run is actively in progress. */
   grading_active?: boolean;
   /** Today only: RFC3339 timestamp of the next scheduled scoring pass. */
-  next_pass_at?: string;
+  next_pass_at?: string | null;
 }
 
 export interface DayCount {
@@ -234,20 +234,7 @@ export interface Run {
   id: number;
   started_at: string;
   finished_at: string | null;
-  // 'ok' | 'partial' | 'failed', or null while the run is in flight
-  // (runs rows are inserted bare and only get a status when finished).
-  status: 'ok' | 'partial' | 'failed' | null;
-  companies_ok: number;
-  companies_failed: number;
-  jobs_seen: number;
-  jobs_new: number;
-  jobs_excluded: number;
-  jobs_scored: number;
-  prompt_tokens: number;
-  cached_tokens: number;
-  completion_tokens: number;
-  cost_usd: number;
-  error: string | null;
+  status: 'running' | 'ok' | 'partial' | 'failed';
 }
 
 export interface RunsList {

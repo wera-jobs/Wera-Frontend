@@ -25,6 +25,7 @@ import {
 import { relTime } from '../lib/format';
 import type { JobList } from '../api/types';
 import { toast } from '../lib/toast';
+import { isTopDialog, useDialogFocus } from '../lib/useDialogFocus';
 import { SkeletonRows } from '../components/States';
 
 function UserMenu() {
@@ -115,6 +116,57 @@ function NavCount({ n, label }: { n: number; label: string }) {
   );
 }
 
+/** The phone's other pages, in a sheet over the tab bar. */
+function MoreSheet({ onClose }: { onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useDialogFocus(panel);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && isTopDialog(panel.current)) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+      <div className="fixed inset-0 z-50 flex items-end bg-black/40 lg:hidden" onClick={onClose}>
+        <div
+          ref={panel}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label="More pages"
+          onClick={(e) => e.stopPropagation()}
+          className="w-full rounded-t-2xl outline-none border-t border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold text-text">More sections</span>
+            <button type="button" onClick={onClose} aria-label="Close menu" className="rounded-lg p-1 text-muted hover:text-text">
+              <X className="size-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {NAV.filter((n) => !n.mobile).map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                onClick={() => onClose()}
+                className={({ isActive }) =>
+                  clsx(
+                    'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors',
+                    isActive ? 'border-accent/40 bg-accent/10 text-accent' : 'border-border bg-surface-2/50 text-text hover:border-accent/30',
+                  )
+                }
+              >
+                <Icon className="size-4 shrink-0" />
+                <span className="truncate">{label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      </div>
+  );
+}
+
 export function AppShell() {
   useScrollRestoration();
   useWarmup();
@@ -127,7 +179,7 @@ export function AppShell() {
   const interviewingCount = stats.data?.by_status?.interviewing ?? 0;
   const toReview = useTodayToReview();
   const latestRun = latest.data?.runs[0];
-  const running = latestRun != null && latestRun.status == null;
+  const running = latestRun != null && latestRun.status === 'running';
 
   // ⌘K / Ctrl+K toggles the command palette.
   useEffect(() => {
@@ -146,7 +198,7 @@ export function AppShell() {
   useEffect(() => {
     const run = latest.data?.runs[0];
     if (!run) return;
-    if (run.status == null) {
+    if (run.status === 'running') {
       seenRunning.current = run.id;
       return;
     }
@@ -276,41 +328,7 @@ export function AppShell() {
         </button>
       </nav>
 
-      {moreOpen && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/40 lg:hidden" onClick={() => setMoreOpen(false)}>
-          <div
-            role="dialog"
-            aria-label="More pages"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-2xl border-t border-border bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-semibold text-text">More sections</span>
-              <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close menu" className="rounded-lg p-1 text-muted hover:text-text">
-                <X className="size-4" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {NAV.filter((n) => !n.mobile).map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  onClick={() => setMoreOpen(false)}
-                  className={({ isActive }) =>
-                    clsx(
-                      'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors',
-                      isActive ? 'border-accent/40 bg-accent/10 text-accent' : 'border-border bg-surface-2/50 text-text hover:border-accent/30',
-                    )
-                  }
-                >
-                  <Icon className="size-4 shrink-0" />
-                  <span className="truncate">{label}</span>
-                </NavLink>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {moreOpen && <MoreSheet onClose={() => setMoreOpen(false)} />}
 
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
       <ApplyCheck />

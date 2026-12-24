@@ -33,6 +33,7 @@ import { Insights } from './JobInsights';
 import { absTime, relTime } from '../lib/format';
 import { handOffJob, useExtension } from '../lib/extension';
 import { AutofillHistory } from './AutofillHistory';
+import { isTopDialog, useDialogFocus } from '../lib/useDialogFocus';
 import { useScrollLock } from '../lib/useScrollLock';
 
 function Kbd({ children }: { children: React.ReactNode }) {
@@ -149,6 +150,7 @@ export function JobDrawer({
       score.mutate(job.id);
     }
   }, [job, score]);
+  const panel = useRef<HTMLDivElement>(null);
   const scrollers = useRef<(HTMLElement | null)[]>([]);
 
   // New job: back to the top of both columns (and, on phones, of the body
@@ -171,13 +173,15 @@ export function JobDrawer({
   // Esc closes, o opens the posting, arrows move through the list.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement).closest<HTMLElement>('input, textarea, select');
+      // A dialog opened over the job view (search, a form) has the keyboard.
+      if (e.defaultPrevented || !isTopDialog(panel.current)) return;
+      const typing = (e.target as HTMLElement).closest<HTMLElement>('input, textarea, select, [contenteditable="true"]');
       if (e.key === 'Escape') {
         // From a field, Escape leaves the field, which saves it; the next one closes.
         if (typing) typing.blur();
         else leave(onClose);
       }
-      if (typing) return;
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'o' && job?.url) {
         e.preventDefault();
         handOffJob(job.id, job.url);
@@ -191,6 +195,7 @@ export function JobDrawer({
   }, [onClose, onNavigate, leave, job?.id, job?.url]);
 
   useScrollLock();
+  useDialogFocus(panel);
 
   const save = () => job && update.mutate({ id: job.id, status: 'saved', notes: job.application_notes ?? '' });
   const setWithUndo = useStatusWithUndo();
@@ -270,10 +275,12 @@ export function JobDrawer({
       {/* A plain scrim: a blurred one made the posting stutter as it scrolled. */}
       <div className="fade-enter absolute inset-0 bg-black/60" onClick={() => leave(onClose)} aria-hidden />
       <div
+        ref={panel}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={job ? `${job.title} at ${job.company}` : 'Job detail'}
-        className="modal-enter relative flex w-full max-w-6xl flex-col overflow-hidden border-border bg-surface shadow-2xl md:rounded-2xl md:border"
+        className="modal-enter relative outline-none flex w-full max-w-6xl flex-col overflow-hidden border-border bg-surface shadow-2xl md:rounded-2xl md:border"
       >
         {/* Top bar: header + actions */}
         <div className="flex shrink-0 items-start gap-4 border-b border-border px-5 py-4 md:px-6">

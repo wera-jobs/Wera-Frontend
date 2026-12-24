@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Job } from '../api/types';
 import { fixtures } from '../test/fixtures';
-import { csvCell, guessColumns, parseCSV, trackerCSV } from './csv';
+import { csvCell, guessColumns, parseCSV, toCSV, trackerCSV } from './csv';
 
 describe('CSV', () => {
   it('reads quotes, doubled quotes, newlines in cells, CRLF and a byte-order mark', () => {
@@ -27,6 +27,16 @@ describe('CSV', () => {
     expect(csvCell('-1+2')).toBe(`"'-1+2"`);
     expect(csvCell(null)).toBe('""');
     expect(csvCell(87)).toBe('"87"');
+  });
+
+  it('reads files split by semicolons or tabs', () => {
+    expect(parseCSV('company;title;notes\r\nAcme;SRE;"a; b, c"\r\n')).toEqual([['company', 'title', 'notes'], ['Acme', 'SRE', 'a; b, c']]);
+    expect(parseCSV('company\ttitle\nAcme, Inc.\tSRE')).toEqual([['company', 'title'], ['Acme, Inc.', 'SRE']]);
+    expect(parseCSV('"a;b;c",d\n1,2')).toEqual([['a;b;c', 'd'], ['1', '2']]);
+  });
+
+  it("takes the formula guard off again, and leaves other apostrophes", () => {
+    expect(parseCSV(toCSV([['notes'], ['- called Sam'], ["'tis fine"]]))).toEqual([['notes'], ['- called Sam'], ["'tis fine"]]);
   });
 
   it('exports the tracker with dates, and its own export reads back in', () => {

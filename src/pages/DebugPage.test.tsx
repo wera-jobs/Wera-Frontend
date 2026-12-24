@@ -127,4 +127,40 @@ describe('Debug a codebase (#351)', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Run tests/ }));
     await waitFor(() => expect(screen.getByText(/the test runner is busy/)).toBeInTheDocument());
   });
+
+  it("keeps submitting when time is up and the first try fails", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let tries = 0;
+    stubApi({
+      'GET /api/interview/debug/attempts/7': () => attempt({ deadline: attempt().now }),
+      'POST /api/interview/debug/attempts/7/submit': () => (++tries < 2 ? jsonResponse(503, { error: 'the test runner is busy' }) : attempt({ submitted_at: now.toISOString() })),
+    });
+    renderApp(page(), { path: '/interview/debug/7' });
+    await waitFor(() => expect(tries).toBe(1));
+    expect(await screen.findByText(/Trying again until it goes through/)).toBeInTheDocument();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(tries).toBe(1);
+    await vi.advanceTimersByTimeAsync(7_000);
+    await waitFor(() => expect(tries).toBe(2));
+    vi.useRealTimers();
+  });
+
+  it('saves again after a failed save', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let tries = 0;
+    stubApi({
+      'GET /api/interview/debug/attempts/7': () => attempt(),
+      'PUT /api/interview/debug/attempts/7/files': () => (++tries < 2 ? jsonResponse(502, { error: 'down' }) : new Response(null, { status: 204 })),
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderApp(page(), { path: '/interview/debug/7' });
+    await user.click(await screen.findByRole('button', { name: 'src/paginate.js' }));
+    await user.type(await screen.findByLabelText('Code: src/paginate.js'), 'x');
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(await screen.findByText(/Not saved/)).toBeInTheDocument();
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(await screen.findByText('All changes saved')).toBeInTheDocument();
+    expect(tries).toBe(2);
+    vi.useRealTimers();
+  });
 });

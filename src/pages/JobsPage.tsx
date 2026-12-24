@@ -240,6 +240,17 @@ export default function JobsPage() {
           message={errorMessage(error)}
           onRetry={() => void refetch()}
         />
+      ) : jobs.length === 0 && offset > 0 ? (
+        // A list that shrank, or an old link: say so and lead back.
+        <EmptyState
+          title="No jobs on this page"
+          hint="The list is shorter than it was."
+          action={
+            <button type="button" onClick={() => patchParams({ offset: 0 })} className="rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-xs font-medium text-text hover:border-accent/40">
+              Back to the first page
+            </button>
+          }
+        />
       ) : jobs.length === 0 ? (
         <EmptyState
           title="No jobs match these filters"

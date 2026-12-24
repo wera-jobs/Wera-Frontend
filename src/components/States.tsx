@@ -29,10 +29,13 @@ export function EmptyState({
   title,
   hint,
   icon,
+  action,
 }: {
   title: string;
   hint?: string;
   icon?: ReactNode;
+  /** A button or link that leads on from here. */
+  action?: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 rounded-card border border-dashed border-border bg-surface/60 px-6 py-16 text-center">
@@ -43,6 +46,7 @@ export function EmptyState({
       )}
       <div className="text-sm font-medium text-text">{title}</div>
       {hint && <div className="max-w-sm text-xs leading-relaxed text-muted">{hint}</div>}
+      {action}
     </div>
   );
 }
