@@ -145,4 +145,15 @@ describe('JobDrawer', () => {
       expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
     });
   });
+
+  it('leaves Ctrl and Cmd shortcuts to the page and the browser (#447)', async () => {
+    const onNavigate = vi.fn();
+    stubApi({ [`GET /api/jobs/${a.id}`]: () => a });
+    renderApp(<JobDrawer jobId={a.id} onClose={() => {}} onNavigate={onNavigate} />);
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Control>}k{/Control}{Meta>}j{/Meta}{Alt>}{ArrowLeft}{/Alt}');
+    expect(onNavigate).not.toHaveBeenCalled();
+    await userEvent.keyboard('j');
+    expect(onNavigate).toHaveBeenCalledWith(1);
+  });
 });

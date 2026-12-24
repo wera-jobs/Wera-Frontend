@@ -26,6 +26,7 @@ import {
 import { api } from '../api/client';
 import { useCompanies } from '../api/hooks';
 import { NAV } from '../layout/nav';
+import { useDialogFocus } from '../lib/useDialogFocus';
 import { useScrollLock } from '../lib/useScrollLock';
 import type { JobList } from '../api/types';
 
@@ -55,6 +56,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
     const [query, setQuery] = useState('');
   const [sel, setSel] = useState(0);
+  const panel = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Scored jobs for search — one fetch, filtered client-side.
@@ -67,6 +69,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const list = useRef<HTMLDivElement>(null);
 
   useScrollLock();
+  useDialogFocus(panel);
   useEffect(() => inputRef.current?.focus(), []);
   // The arrow keys move the highlight; keep it inside the scrolled list.
   useEffect(() => {
@@ -159,6 +162,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       }
     } else if (e.key === 'Escape') {
       e.preventDefault();
+      e.preventDefault();
       onClose();
     }
   };
@@ -172,6 +176,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       />
       <div
         className="anim-rise absolute left-1/2 top-24 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-card border border-border bg-surface shadow-2xl"
+        ref={panel}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
