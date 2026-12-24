@@ -38,11 +38,33 @@ describe('JobDrawer', () => {
     await userEvent.click(screen.getByRole('button', { name: /Edit/ }));
     await userEvent.type(screen.getByLabelText('Cover letter'), ' A draft for Acme only.');
 
+    // Asks first: the draft is not saved.
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await userEvent.click(screen.getByRole('button', { name: 'Next job' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Cover letter')).toHaveValue('Letter for Acme. A draft for Acme only.');
+    confirm.mockReturnValue(true);
     await userEvent.click(screen.getByRole('button', { name: 'Next job' }));
     expect(await screen.findByText('Letter for Globex.')).toBeInTheDocument();
     // The editor closed with the job change; nothing to save into Globex.
     expect(screen.queryByLabelText('Cover letter')).toBeNull();
     expect(puts).toEqual([]);
+  });
+
+  it('Escape in a field saves it and keeps the panel open, then closes (#442)', async () => {
+    const notes: string[] = [];
+    const onClose = vi.fn();
+    const saved = { ...a, application_status: 'saved' as const };
+    stubApi({
+      [`GET /api/jobs/${a.id}`]: () => saved,
+      [`PUT /api/jobs/${a.id}/application`]: (init) => (notes.push(jsonBody<{ notes: string }>(init).notes), saved),
+    });
+    renderApp(<JobDrawer jobId={a.id} onClose={onClose} />);
+    await userEvent.type(await screen.findByLabelText('Application notes'), 'Met Sam{Escape}');
+    await waitFor(() => expect(notes).toEqual(['Met Sam']));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('keeps every tab when the posting has no description', async () => {
