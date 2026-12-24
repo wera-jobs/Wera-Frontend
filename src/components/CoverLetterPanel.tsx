@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Copy, Download, LoaderCircle, PenLine, RefreshCw } from 'lucide-react';
 import { useMe } from '../api/auth';
 import { downloadFile, errorMessage } from '../api/client';
@@ -7,16 +7,30 @@ import { useCoverLetter, useWriteCoverLetter } from '../api/hooks';
 import type { JobDetail } from '../api/types';
 import { copyText } from '../lib/clipboard';
 import { toast } from '../lib/toast';
+import { useUnsavedGuard } from '../lib/useUnsavedGuard';
 
 const today = () => new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
 /** The cover letter for a job: generate, read on a page, edit, copy, download as a PDF. */
-export function CoverLetterPanel({ job }: { job: JobDetail }) {
+export function CoverLetterPanel({
+  job,
+  onUnsaved,
+}: {
+  job: JobDetail;
+  /** Told when an edit is waiting to be saved, and when it no longer is. */
+  onUnsaved?: (unsaved: boolean) => void;
+}) {
   const me = useMe();
   const letter = useCoverLetter(job.id, true);
   const write = useWriteCoverLetter(job.id);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');
+  const unsaved = editing && text !== (letter.data?.body ?? '');
+  useUnsavedGuard(unsaved);
+  useEffect(() => {
+    onUnsaved?.(unsaved);
+    return () => onUnsaved?.(false);
+  }, [unsaved, onUnsaved]);
   // The PDF comes from the API (the same file the extension attaches), not
   // the browser's print dialog, which stamps the page address and title on
   // it and names the file after the tab.

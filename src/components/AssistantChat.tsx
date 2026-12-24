@@ -135,22 +135,39 @@ export function AssistantChat({
     setThreadId(threads.data.threads[0]?.id ?? null);
   }
   const [shownFor, setShownFor] = useState(initialThread);
-  if (shownFor !== initialThread) {
-    setShownFor(initialThread);
-    setThreadId(initialThread);
-  }
   const thread = useAssistantThread(threadId);
   const remove = useDeleteThread();
   const [text, setText] = useState('');
   const [pending, setPending] = useState<{ question: string; answer: string } | null>(null);
   /** The last question when its answer was stopped or failed: Retry asks it again. */
   const [failed, setFailed] = useState<{ question: string; stopped: boolean } | null>(null);
-  const abort = useRef<AbortController | null>(null);
+  if (shownFor !== initialThread) {
+    setShownFor(initialThread);
+    // The conversation a first question just started is already here, with
+    // its answer still coming in. Any other one starts clean.
+    if (initialThread !== threadId) {
+      setThreadId(initialThread);
+      setPending(null);
+      setFailed(null);
+      setText('');
+    }
+  }
+  /** The question being answered, and the conversation it belongs to. */
+  const running = useRef<{ abort: AbortController; thread: number | null } | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => () => running.current?.abort.abort(), []);
+  // Another conversation was opened: the answer to this one stops.
+  useEffect(() => {
+    if (jobId || !running.current || running.current.thread === initialThread) return;
+    running.current.abort.abort();
+    running.current = null;
+  }, [initialThread, jobId]);
 
-  const messages: AssistantMessage[] = thread.data?.messages ?? [];
+  const stored: AssistantMessage[] = thread.data?.messages ?? [];
+  // The server keeps a question before it answers: shown once, as the one being answered.
+  const last = stored[stored.length - 1];
+  const messages = pending && last?.role === 'user' && last.content === pending.question ? stored.slice(0, -1) : stored;
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'nearest' });
   }, [messages.length, pending?.answer]);
@@ -165,25 +182,31 @@ export function AssistantChat({
     setText('');
     setFailed(null);
     setPending({ question: q, answer: '' });
-    abort.current = new AbortController();
+    const run = { abort: new AbortController(), thread: threadId };
+    running.current = run;
+    // Whether this question is still the one on screen.
+    const current = () => running.current === run;
     let id = threadId;
     try {
       await askAssistant(
         { message: q, ...(id ? { thread_id: id } : jobId ? { job_id: jobId } : {}) },
         {
           onThread: (t) => {
+            if (!current()) return;
             id = t.thread_id;
+            run.thread = id;
             if (t.thread_id !== threadId) {
               setThreadId(t.thread_id);
               onThread?.(t.thread_id);
             }
           },
-          onDelta: (d) => setPending((p) => p && { ...p, answer: p.answer + d }),
+          onDelta: (d) => current() && setPending((p) => p && { ...p, answer: p.answer + d }),
         },
-        abort.current.signal,
+        run.abort.signal,
       );
     } catch (e) {
       const stopped = (e as Error).name === 'AbortError';
+      if (!current()) return;
       if (!stopped) toast.error(errorMessage(e));
       setFailed({ question: q, stopped });
     } finally {
@@ -191,10 +214,13 @@ export function AssistantChat({
         id != null ? qc.invalidateQueries({ queryKey: ['assistant', 'thread', id] }) : null,
         qc.invalidateQueries({ queryKey: ['assistant', 'threads'] }),
       ]);
-      setPending(null);
+      if (current()) {
+        running.current = null;
+        setPending(null);
+      }
     }
   };
-  const stop = () => abort.current?.abort();
+  const stop = () => running.current?.abort.abort();
 
   const starters = compact ? JOB_STARTERS : GENERAL_STARTERS;
   const empty = messages.length === 0 && !pending && !failed;
