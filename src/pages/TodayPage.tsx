@@ -17,7 +17,7 @@ import { daysUp, jobMeta, relTime, stepId } from '../lib/format';
 import { useWeeklyGoal } from '../lib/goals';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 
-function formatNextPass(iso?: string): string {
+function formatNextPass(iso?: string | null): string {
   if (!iso) return 'on the next scheduled run';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return 'on the next scheduled run';
@@ -394,11 +394,22 @@ export default function TodayPage() {
           title="Scoring your matches"
           hint="Wera is reading every open job that fits your preferences. The best ones appear here as they're scored."
         />
+      ) : all.length === 0 && followedOnly ? (
+        <EmptyState
+          icon={<Sun className="size-5 text-faint" />}
+          title="Nothing from companies you follow"
+          hint="No job from a company you follow is waiting for review."
+          action={
+            <button type="button" onClick={() => setFollowedOnly(false)} className="rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-xs font-medium text-text hover:border-accent/40">
+              Show all companies
+            </button>
+          }
+        />
       ) : all.length === 0 ? (
         <EmptyState
           icon={<Sun className="size-5 text-faint" />}
           title="Nothing left to review"
-          hint="Every scored job is applied to or dismissed. Wera checks for new postings at 8:00, 12:00 and 17:00 on weekdays."
+          hint={`Every scored job is applied to or dismissed. ${data?.next_pass_at ? `Wera checks for new postings again ${formatNextPass(data.next_pass_at)}.` : 'New postings appear here as Wera finds them.'}`}
         />
       ) : jobs.length === 0 && filter ? (
         <EmptyState icon={<Sun className="size-5 text-faint" />} title={FILTERS[filter].empty} />

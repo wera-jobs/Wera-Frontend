@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ChevronLeft, ChevronRight, Lightbulb, Target } from 'lucide-react';
 import { api } from '../api/client';
-import { useAppAnalytics } from '../api/hooks';
+import { TZ, useAppAnalytics } from '../api/hooks';
 import { StatTile } from '../components/StatTile';
 import { ErrorState, SkeletonRows } from '../components/States';
 import { useWeeklyGoal } from '../lib/goals';
@@ -67,7 +67,7 @@ export default function ReviewPage() {
   const analytics = useAppAnalytics();
   const { data: r, isLoading, error, refetch } = useQuery({
     queryKey: ['review', day],
-    queryFn: () => api<Review>(`/api/review/weekly?week=${day}`),
+    queryFn: () => api<Review>(`/api/review/weekly?week=${day}&tz=${encodeURIComponent(TZ)}`),
   });
   const shift = (weeks: number) => setDay(ymd(new Date(new Date(r?.week ?? day).getTime() + weeks * 7 * 86_400_000)));
   const thisWeek = r ? new Date(r.week).getTime() + 7 * 86_400_000 > now : true;
