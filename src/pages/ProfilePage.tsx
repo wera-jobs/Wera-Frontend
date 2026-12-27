@@ -293,8 +293,15 @@ function ProfileOverview() {
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFS);
   const [answers, setAnswers] = useState<Answers>({});
   const [markdown, setMarkdown] = useState('');
+  // The text as it is now, for a draft that comes back later.
+  const text = useRef('');
+  useEffect(() => {
+    text.current = markdown;
+  }, [markdown]);
   const [resumeChars, setResumeChars] = useState(0);
   const [dirty, setDirty] = useState(false);
+  // Counts edits, so what was typed while a save was on its way stays unsaved.
+  const edits = useRef(0);
 
   const load = (p: NonNullable<typeof profile.data>) => {
     setPrefs(p.preferences);
@@ -323,6 +330,7 @@ function ProfileOverview() {
     <T,>(set: (v: T) => void) =>
     (v: T) => {
       set(v);
+      edits.current += 1;
       setDirty(true);
     };
 
@@ -332,16 +340,32 @@ function ProfileOverview() {
   const problem = prefsProblem(prefs)
     ?? (markdown.trim() === '' ? 'The profile text is empty.' : null)
     ?? (markdown.length > MAX_PROFILE_CHARS ? `The profile text is ${(markdown.length - MAX_PROFILE_CHARS).toLocaleString()} characters over the limit. Shorten it to save.` : null);
-  const onSave = () =>
+  const onSave = () => {
+    const saving = edits.current;
     save.mutate(
       { markdown, preferences: prefs, answers },
       {
         onSuccess: () => {
-          setDirty(false);
+          if (edits.current === saving) setDirty(false);
           toast.success('Saved. Rematching your jobs in the background.');
         },
       },
     );
+  };
+  // A draft replaces the text, so it asks first when there is some, and
+  // again when the text was edited while the draft was written.
+  const onDraft = () => {
+    if (markdown.trim() && !window.confirm('Replace your profile text with a new draft from your resume?')) return;
+    draft.mutate(
+      { preferences: prefs, answers },
+      {
+        onSuccess: (r) => {
+          if (text.current !== markdown && !window.confirm('The draft is ready. Replace the text you edited meanwhile?')) return;
+          edit(setMarkdown)(r.markdown);
+        },
+      },
+    );
+  };
 
   return (
     <div className="space-y-5 pb-20">
@@ -366,17 +390,7 @@ function ProfileOverview() {
               <ProfileEditor
                 value={markdown}
                 onChange={edit(setMarkdown)}
-                onDraft={() =>
-                  draft.mutate(
-                    { preferences: prefs, answers },
-                    {
-                      onSuccess: (r) => {
-                        setMarkdown(r.markdown);
-                        setDirty(true);
-                      },
-                    },
-                  )
-                }
+                onDraft={onDraft}
                 drafting={draft.isPending}
                 draftError={errorOrNull(draft.error)}
               />

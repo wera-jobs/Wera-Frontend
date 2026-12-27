@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { Ban } from 'lucide-react';
-import { useUpdateApplication } from '../api/hooks';
+import { useStatusWithUndo, useUpdateApplication } from '../api/hooks';
 import type { AppStatus, DeepAnalysis, JobDetail } from '../api/types';
 import { absTime, payText, prettyReason, relTime, toYou, verdictLabel, verdictOf } from '../lib/format';
 import { ApplicationDetails } from './ApplicationDetails';
@@ -100,7 +100,9 @@ export function Insights({ job, scoring }: { job: JobDetail; scoring: boolean })
   const update = useUpdateApplication();
   const [notes, setNotes] = useState<string | null>(null); // null: mirror the server (reset per job by key)
   const currentNotes = notes ?? job.application_notes ?? '';
-  const setStatus = (status: AppStatus | null) => update.mutate({ id: job.id, status, notes: currentNotes });
+  const setWithUndo = useStatusWithUndo();
+  const setStatus = (status: AppStatus | null) =>
+    status ? update.mutate({ id: job.id, status, notes: currentNotes }) : setWithUndo({ ...job, application_notes: currentNotes }, null);
   const saveNotes = () => {
     if (notes == null) return;
     update.mutate({ id: job.id, status: job.application_status ?? 'saved', notes });

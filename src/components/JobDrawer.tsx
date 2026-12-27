@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Link } from 'react-router-dom';
 import {
@@ -24,7 +24,7 @@ import { InterviewPrepPanel } from './InterviewPrepPanel';
 import { JobResumePanel } from './JobResumePanel';
 import { toast } from '../lib/toast';
 import { errorMessage } from '../api/client';
-import type { AppStatus, JobDetail } from '../api/types';
+import type { JobDetail } from '../api/types';
 import { Description } from './Description';
 import { ClosedBadge, IndustryBadge, EarlyBadge, OldPostingBadge, StatusPill } from './JobBadges';
 import { CompanyLogo } from './CompanyLogo';
@@ -159,28 +159,40 @@ export function JobDrawer({
     scrollers.current[0]?.focus({ preventScroll: true });
   }, [jobId]);
 
+  // A cover letter edit not saved yet: closing, stepping on or another tab asks first.
+  const unsaved = useRef(false);
+  const onUnsaved = useCallback((v: boolean) => {
+    unsaved.current = v;
+  }, []);
+  const leave = useCallback((go: () => void) => {
+    if (!unsaved.current || window.confirm('Your changes to the cover letter are not saved. Leave without saving them?')) go();
+  }, []);
+
   // Esc closes, o opens the posting, arrows move through the list.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement).closest('input, textarea, select');
-      if (e.key === 'Escape') onClose();
+      const typing = (e.target as HTMLElement).closest<HTMLElement>('input, textarea, select');
+      if (e.key === 'Escape') {
+        // From a field, Escape leaves the field, which saves it; the next one closes.
+        if (typing) typing.blur();
+        else leave(onClose);
+      }
       if (typing) return;
       if (e.key === 'o' && job?.url) {
         e.preventDefault();
         handOffJob(job.id, job.url);
         window.open(job.url, '_blank', 'noopener');
       }
-      if (onNavigate && (e.key === 'ArrowRight' || e.key === 'j')) onNavigate(1);
-      if (onNavigate && (e.key === 'ArrowLeft' || e.key === 'k')) onNavigate(-1);
+      if (onNavigate && (e.key === 'ArrowRight' || e.key === 'j')) leave(() => onNavigate(1));
+      if (onNavigate && (e.key === 'ArrowLeft' || e.key === 'k')) leave(() => onNavigate(-1));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, onNavigate, job?.id, job?.url]);
+  }, [onClose, onNavigate, leave, job?.id, job?.url]);
 
   useScrollLock();
 
-  const setStatus = (status: AppStatus | null) =>
-    job && update.mutate({ id: job.id, status, notes: job.application_notes ?? '' });
+  const save = () => job && update.mutate({ id: job.id, status: 'saved', notes: job.application_notes ?? '' });
   const setWithUndo = useStatusWithUndo();
   const extension = useExtension();
   const [tab, setTab] = useState<DrawerTab>(initialTab);
@@ -256,7 +268,7 @@ export function JobDrawer({
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-center md:p-5 lg:p-8">
       {/* A plain scrim: a blurred one made the posting stutter as it scrolled. */}
-      <div className="fade-enter absolute inset-0 bg-black/60" onClick={onClose} aria-hidden />
+      <div className="fade-enter absolute inset-0 bg-black/60" onClick={() => leave(onClose)} aria-hidden />
       <div
         role="dialog"
         aria-modal="true"
@@ -304,7 +316,7 @@ export function JobDrawer({
             {onNavigate && (
               <>
                 <button
-                  onClick={() => onNavigate(-1)}
+                  onClick={() => leave(() => onNavigate(-1))}
                   aria-label="Previous job"
                   title="Previous (←)"
                   className="rounded-lg p-2 text-muted transition-colors hover:bg-surface-2 hover:text-text"
@@ -312,7 +324,7 @@ export function JobDrawer({
                   <ChevronLeft className="size-4" />
                 </button>
                 <button
-                  onClick={() => onNavigate(1)}
+                  onClick={() => leave(() => onNavigate(1))}
                   aria-label="Next job"
                   title="Next (→)"
                   className="rounded-lg p-2 text-muted transition-colors hover:bg-surface-2 hover:text-text"
@@ -322,7 +334,7 @@ export function JobDrawer({
               </>
             )}
             <button
-              onClick={onClose}
+              onClick={() => leave(onClose)}
               aria-label="Close"
               title="Close (Esc)"
               className="rounded-lg p-2 text-muted transition-colors hover:bg-surface-2 hover:text-text"
@@ -358,7 +370,7 @@ export function JobDrawer({
             ) : job ? (
               <>
                 {/* Every tab, even for a posting without a description. */}
-                <Tabs tab={tab} setTab={setTab} />
+                <Tabs tab={tab} setTab={(t) => t !== tab && leave(() => setTab(t))} />
                 {/* Keyed by job: stepping to the next job starts each panel
                     fresh, so an open editor can't save into the wrong job. */}
                 {tab === 'ask' ? (
@@ -368,7 +380,7 @@ export function JobDrawer({
                 ) : tab === 'prep' ? (
                   <InterviewPrepPanel key={job.id} job={job} />
                 ) : tab === 'letter' ? (
-                  <CoverLetterPanel key={job.id} job={job} />
+                  <CoverLetterPanel key={job.id} job={job} onUnsaved={onUnsaved} />
                 ) : job.description ? (
                   <>
                     {((job.skills_matched?.length ?? 0) > 0 || (job.skills_missing?.length ?? 0) > 0) && (
@@ -447,7 +459,7 @@ export function JobDrawer({
               {!job.closed_at && extension && <span className="font-normal opacity-80">· Wera fills it</span>}
             </a>
             <button
-              onClick={() => setStatus(saved ? null : 'saved')}
+              onClick={() => (saved ? setWithUndo(job, null) : save())}
               aria-pressed={saved}
               title={saved ? 'Saved. Click to unsave.' : undefined}
               className={`inline-flex items-center gap-1.5 rounded-lg border bg-surface-2 px-3 py-2 text-xs font-medium transition-colors duration-150 hover:border-accent/40 hover:text-accent ${saved ? 'border-accent/30 text-accent' : 'border-border text-text'}`}
@@ -456,7 +468,7 @@ export function JobDrawer({
               {saved ? 'Saved' : 'Save'}
             </button>
             <button
-              onClick={() => showTab(tab === 'letter' ? 'posting' : 'letter')}
+              onClick={() => leave(() => showTab(tab === 'letter' ? 'posting' : 'letter'))}
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs font-medium text-text transition-colors duration-150 hover:border-accent/40 hover:text-accent"
             >
               {tab === 'letter' ? <FileText className="size-3.5" /> : <PenLine className="size-3.5" />}
