@@ -214,4 +214,23 @@ describe('tracker data', () => {
     window.removeEventListener('message', onMessage);
     delete document.documentElement.dataset.weraExtension;
   });
+
+  it('counts and lists every job in a stage, however many there are (#446)', async () => {
+    const base = fixtures.jobs.jobs[0];
+    const many = Array.from({ length: 230 }, (_, i) => ({ ...base, id: 9000 + i, title: `Role ${i}`, application_status: 'applied' as const }));
+    stubApi({
+      'GET /api/jobs': (_init, url) => {
+        const from = Number(url.searchParams.get('offset') ?? 0);
+        const jobs = url.searchParams.get('status') === 'applied' ? many.slice(from, from + Number(url.searchParams.get('limit'))) : [];
+        return { count: jobs.length, jobs };
+      },
+      'GET /api/events': () => ({ events: [] }),
+    });
+    renderApp(<TrackerPage />);
+    const applied = await screen.findByRole('region', { name: 'Applied' });
+    expect(await within(applied).findByText('230')).toBeInTheDocument();
+    expect(within(applied).queryByText('Role 60')).toBeNull();
+    await userEvent.click(within(applied).getByRole('button', { name: 'Show more (180 left)' }));
+    expect(within(applied).getByText('Role 60')).toBeInTheDocument();
+  });
 });

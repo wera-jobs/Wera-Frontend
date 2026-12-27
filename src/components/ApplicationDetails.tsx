@@ -8,15 +8,11 @@ import type { Contact, EventKind, JobDetail } from '../api/types';
 import { EVENT_KINDS, RESUME_KINDS, eventKindLabel, whenText } from '../lib/events';
 import { EmailDrafts } from './EmailDrafts';
 import { JobContacts } from './JobContacts';
+import { dayValue } from '../lib/format';
 import { JobOfferPanel } from './JobOfferPanel';
 import { toast } from '../lib/toast';
 
 // A date input's value (the user's own day) and back. A day-only step is due at 9:00 that morning.
-const dayValue = (iso: string | null | undefined) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 const dayISO = (value: string) => (value ? new Date(`${value}T09:00`).toISOString() : '');
 
 const FIELD =

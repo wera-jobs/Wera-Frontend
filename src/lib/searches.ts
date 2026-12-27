@@ -1,6 +1,6 @@
 // Saved Jobs searches hold the filter part of the Jobs query string.
 
-const FILTER_KEYS = ['q', 'industry', 'category', 'min_score', 'min_pay', 'sponsorship', 'work_mode', 'status', 'posted_within', 'sort'];
+const FILTER_KEYS = ['q', 'industry', 'category', 'min_score', 'min_pay', 'sponsorship', 'work_mode', 'status', 'posted_within', 'followed', 'sort'];
 
 /** The filter part of a Jobs query string, sorted, so equal filters compare equal. */
 export function filterQuery(search: string): string {

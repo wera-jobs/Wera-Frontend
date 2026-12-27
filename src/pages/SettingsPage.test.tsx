@@ -141,7 +141,7 @@ describe('SettingsPage: export', () => {
         const status = url.searchParams.get('status');
         const offset = Number(url.searchParams.get('offset') ?? 0);
         const limit = Number(url.searchParams.get('limit'));
-        const all = status === 'saved' ? saved : status === 'applied' ? [job(900, 'applied', '2026-10-20T00:00:00Z')] : [];
+        const all = status === 'saved' ? saved : status === 'applied' ? [job(900, 'applied', '2026-10-20T15:00:00Z')] : [];
         return { jobs: all.slice(offset, offset + limit), count: 0 };
       },
     });
@@ -153,7 +153,7 @@ describe('SettingsPage: export', () => {
     expect(csv).toContain('"Role 205"');
     expect(rows[0]).toContain('posting_closed');
     expect(rows.find((r) => r.includes('Role 900'))).toContain('2026-10-20');
-    expect(asked.every((q) => q.includes('status='))).toBe(true); // never the top-scored page of all matches
+    expect(asked.some((q) => q.includes('archived=1'))).toBe(true); // archived ones too (#446)
   });
 
   it('keeps a job title from running as a spreadsheet formula', async () => {

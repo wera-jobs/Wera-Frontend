@@ -3,16 +3,11 @@ import { DollarSign, Trash2 } from 'lucide-react';
 import { errorMessage } from '../api/client';
 import { useDeleteJobOffer, useJobOffer, useSaveJobOffer } from '../api/crm';
 import type { JobDetail } from '../api/types';
-import { wage } from '../lib/format';
+import { amount, dayValue, wage } from '../lib/format';
 import { toast } from '../lib/toast';
 
 const INPUT =
   'w-full rounded-lg border border-border bg-surface-2 px-2.5 py-1.5 font-mono text-xs text-text placeholder:text-faint hover:border-accent/40 focus:border-accent/60 focus:outline-none';
-
-const numOrNull = (s: string): number | null => {
-  const n = Number(s.replace(/[^0-9.]/g, ''));
-  return s.trim() !== '' && Number.isFinite(n) ? n : null;
-};
 
 /** Structured compensation offer form + DOL H-1B LCA benchmark inside the job drawer. */
 export function JobOfferPanel({ job }: { job: JobDetail }) {
@@ -36,17 +31,23 @@ export function JobOfferPanel({ job }: { job: JobDetail }) {
     setBonusPct(offer.bonus_pct != null ? String(offer.bonus_pct) : '');
     setEquity(offer.annual_equity != null ? String(offer.annual_equity) : '');
     setSignOn(offer.sign_on != null ? String(offer.sign_on) : '');
-    setDeadline(offer.deadline_at ? offer.deadline_at.slice(0, 10) : '');
+    setDeadline(dayValue(offer.deadline_at));
   }
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const read = { Base: amount(base), Bonus: amount(bonusPct), 'Annual equity': amount(equity), 'Sign-on': amount(signOn) };
+    const bad = Object.entries(read).find(([, v]) => v === undefined);
+    if (bad) {
+      toast.error(`${bad[0]} should be a number, such as ${bad[0] === 'Bonus' ? '10' : '165000 or 165k'}.`);
+      return;
+    }
     save.mutate(
       {
-        base_salary: numOrNull(base),
-        bonus_pct: numOrNull(bonusPct),
-        annual_equity: numOrNull(equity),
-        sign_on: numOrNull(signOn),
+        base_salary: read.Base ?? null,
+        bonus_pct: read.Bonus ?? null,
+        annual_equity: read['Annual equity'] ?? null,
+        sign_on: read['Sign-on'] ?? null,
         currency: 'USD',
         work_mode: job.work_mode && job.work_mode !== 'unknown' ? job.work_mode : '',
         location: job.location_summary ?? job.location_raw ?? '',
@@ -57,6 +58,17 @@ export function JobOfferPanel({ job }: { job: JobDetail }) {
         onError: (err) => toast.error(errorMessage(err, 'Could not save offer')),
       },
     );
+  };
+
+  const remove = () => {
+    if (!window.confirm('Delete these offer details?')) return;
+    del.mutate(undefined, {
+      onSuccess: () => {
+        for (const set of [setBase, setBonusPct, setEquity, setSignOn, setDeadline]) set('');
+        toast.success('Offer cleared.');
+      },
+      onError: (err) => toast.error(errorMessage(err, 'Could not delete the offer')),
+    });
   };
 
   if (!open && !offer && job.application_status !== 'offer') {
@@ -83,7 +95,7 @@ export function JobOfferPanel({ job }: { job: JobDetail }) {
         {offer && (
           <button
             type="button"
-            onClick={() => del.mutate(undefined, { onSuccess: () => toast.success('Offer cleared.') })}
+            onClick={remove}
             aria-label="Delete offer"
             className="rounded p-1 text-faint hover:text-bad"
           >

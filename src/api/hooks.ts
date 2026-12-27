@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api, ApiError, errorMessage, retryWhileDown } from './client';
+import { allJobs } from '../lib/exportJobs';
 import { toast } from '../lib/toast';
 import type {
   AppAnalytics,
@@ -108,6 +109,21 @@ export function useJobs(params: JobsParams) {
   return useQuery(jobsQuery(params));
 }
 
+/** Every job in a tracker stage (or the archive), however many there are (#446). */
+export function trackedQuery(params: Pick<JobsParams, 'status' | 'archived'>) {
+  return {
+    queryKey: ['jobs', params] as const,
+    queryFn: async (): Promise<JobList> => {
+      const jobs = await allJobs(toQuery(params).slice(1));
+      return { jobs, count: jobs.length };
+    },
+  };
+}
+
+export function useTracked(status: AppStatus) {
+  return useQuery(trackedQuery({ status }));
+}
+
 export function useJob(id: number | null) {
   return useQuery({
     queryKey: ['job', id],
@@ -117,7 +133,7 @@ export function useJob(id: number | null) {
 }
 
 /** The browser's time zone, so "today" in stats is the user's own day. */
-const TZ = (() => {
+export const TZ = (() => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   } catch {
@@ -133,16 +149,8 @@ export function useStats() {
   });
 }
 
-export function useRuns(limit = 10) {
-  return useQuery({
-    queryKey: ['runs', limit],
-    queryFn: () => api<RunsList>(`/api/runs?limit=${limit}`),
-  });
-}
-
 /**
- * Latest run; polls every 60s while a run is in flight (it has no status
- * yet), pausing when the tab is hidden (#402).
+ * Latest run; polls every 60s while a run is in flight, pausing when the tab is hidden (#402).
  */
 export function useLatestRun() {
   return useQuery({
@@ -151,7 +159,7 @@ export function useLatestRun() {
     refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       const run = query.state.data?.runs[0];
-      return run && run.status == null ? 60_000 : false;
+      return run?.status === 'running' ? 60_000 : false;
     },
   });
 }
@@ -635,7 +643,7 @@ export function useDeleteSearch() {
 export function useAppAnalytics(enabled = true) {
   return useQuery({
     queryKey: ['analytics', 'applications'],
-    queryFn: () => api<AppAnalytics>('/api/analytics/applications'),
+    queryFn: () => api<AppAnalytics>(`/api/analytics/applications?tz=${encodeURIComponent(TZ)}`),
     enabled,
   });
 }
