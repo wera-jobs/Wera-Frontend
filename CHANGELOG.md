@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.43.3](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.43.2...wera-frontend-v0.43.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ask:** keep the first answer of a new conversation ([4b23cc8](https://github.com/wera-jobs/Wera-Frontend/commit/4b23cc805b7f13aaac4cc6a6753f573e14c25eca)), refs [#441](https://github.com/wera-jobs/Wera-Frontend/issues/441)
+* **debug:** try a failed submit or save again ([77607df](https://github.com/wera-jobs/Wera-Frontend/commit/77607df095a12164056dbd331e4ba958f56a83da)), refs [#450](https://github.com/wera-jobs/Wera-Frontend/issues/450)
+* December audit, batch 1 ([60e29d6](https://github.com/wera-jobs/Wera-Frontend/commit/60e29d647687d745708de8889dddbf05303b4efc))
+* **dialogs:** keep the keyboard inside an open dialog and give focus back ([0d29212](https://github.com/wera-jobs/Wera-Frontend/commit/0d29212a06b8d96082cb66b63a9df3eac79e3273))
+* **jobs:** Escape leaves a field and saves it before it closes the job ([e0704f6](https://github.com/wera-jobs/Wera-Frontend/commit/e0704f68c0941b266901fa963174969efdb75ab5)), refs [#442](https://github.com/wera-jobs/Wera-Frontend/issues/442)
+* **letter:** ask before a rewrite or Cancel drops edits ([b40144d](https://github.com/wera-jobs/Wera-Frontend/commit/b40144d08c42f32f438156699ab6dd3de1da323b)), refs [#451](https://github.com/wera-jobs/Wera-Frontend/issues/451)
+* **pages:** honest empty states, the user's own weeks and the run's real state ([3170890](https://github.com/wera-jobs/Wera-Frontend/commit/3170890b26059f60325179c3a3c8498389f2e558)), refs [#453](https://github.com/wera-jobs/Wera-Frontend/issues/453)
+* **profile:** keep what is typed during a save, and ask before a draft replaces text ([c8ea4b6](https://github.com/wera-jobs/Wera-Frontend/commit/c8ea4b6a58c8c2d32e1badbd03d0363796490305)), refs [#444](https://github.com/wera-jobs/Wera-Frontend/issues/444)
+* second batch from the December 23 audit ([052fdd1](https://github.com/wera-jobs/Wera-Frontend/commit/052fdd121a94b7350e5f253e35a442a1b6fc592f))
+* **security:** let the resume form open in Overleaf ([d7985c8](https://github.com/wera-jobs/Wera-Frontend/commit/d7985c85a624a44fa55e625fe62110de3ac32f07)), refs [#443](https://github.com/wera-jobs/Wera-Frontend/issues/443)
+* **tracker:** load and export every application, and read offers and spreadsheets as people write them ([8667591](https://github.com/wera-jobs/Wera-Frontend/commit/866759154ba9ab5cab11d201f83158c0c66f9103))
+* **tracker:** Undo after Remove from tracker restores the whole application ([987da88](https://github.com/wera-jobs/Wera-Frontend/commit/987da882bd7dad4683163ddd3c4719218c4d4d7e)), refs [#445](https://github.com/wera-jobs/Wera-Frontend/issues/445)
+
 ## [0.43.2](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.43.1...wera-frontend-v0.43.2) (2026-12-17)
 
 
