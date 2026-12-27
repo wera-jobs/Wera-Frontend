@@ -67,4 +67,26 @@ describe('CoverLetterPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: /Download PDF/ }));
     expect(await screen.findByText('could not render the letter')).toBeInTheDocument();
   });
+
+  it('asks before a rewrite or Cancel drops the edits (#451)', async () => {
+    let written = 0;
+    mockApi({
+      'GET /api/auth/me': () => ({ user: { id: 1, email: 'a@example.com', name: 'Ada', is_admin: false, created_at: '' }, avatar_version: null }),
+      'GET /api/jobs/5/cover-letter': () => letter('My own words.', true),
+      'POST /api/jobs/5/cover-letter': () => (written++, letter('New words.')),
+    });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderApp(<CoverLetterPanel job={job} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Rewrite' }));
+    expect(written).toBe(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await userEvent.type(screen.getByLabelText('Cover letter'), ' More.');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByLabelText('Cover letter')).toHaveValue('My own words. More.');
+    confirm.mockReturnValue(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rewrite' }));
+    expect(await screen.findByText('New words.')).toBeInTheDocument();
+    confirm.mockRestore();
+  });
 });
