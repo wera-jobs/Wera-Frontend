@@ -2,32 +2,18 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { ArrowUpRight } from 'lucide-react';
-import {
-  siAirbnb,
-  siAnthropic,
-  siCloudflare,
-  siCoinbase,
-  siDatabricks,
-  siDatadog,
-  siFigma,
-  siNotion,
-  siNvidia,
-  siStripe,
-  type SimpleIcon,
-} from 'simple-icons';
 import { CompanyLogo } from '../components/CompanyLogo';
 import { payText, relTime } from '../lib/format';
-import { SOURCE_LABEL, WORK_MODE_LABEL, useRecentJobs, type ApiRecentJob } from './recentJobs';
+import { classifyRole, SOURCE_LABEL, WORK_MODE_LABEL, useRecentJobs, type ApiRecentJob, type RoleCategory } from './recentJobs';
 
-type Category = 'All' | 'Engineering' | 'AI & Data' | 'Product & Design' | 'Finance & Ops';
+type Category = 'All' | RoleCategory;
 
 interface RecentJob {
   id: string;
   company: string;
-  icon?: SimpleIcon;
   logoUrl?: string;
   title: string;
-  category: Exclude<Category, 'All'>;
+  category: RoleCategory | null;
   location: string;
   workMode: string;
   salary: string;
@@ -37,148 +23,6 @@ interface RecentJob {
 }
 
 const CATEGORIES: Category[] = ['All', 'Engineering', 'AI & Data', 'Product & Design', 'Finance & Ops'];
-
-const FALLBACK_JOBS: RecentJob[] = [
-  {
-    id: 'stripe-swe',
-    company: 'Stripe',
-    icon: siStripe,
-    title: 'Software Engineer, Payments Infrastructure',
-    category: 'Engineering',
-    location: 'San Francisco, CA',
-    workMode: 'Hybrid',
-    salary: '$178k - $232k',
-    sponsorsH1b: true,
-    source: 'Greenhouse',
-    postedAgo: '1h ago',
-  },
-  {
-    id: 'anthropic-ml',
-    company: 'Anthropic',
-    icon: siAnthropic,
-    title: 'Research Engineer, Inference Systems',
-    category: 'AI & Data',
-    location: 'San Francisco, CA',
-    workMode: 'Hybrid',
-    salary: '$240k - $320k',
-    sponsorsH1b: true,
-    source: 'Greenhouse',
-    postedAgo: '2h ago',
-  },
-  {
-    id: 'figma-design',
-    company: 'Figma',
-    icon: siFigma,
-    title: 'Product Designer, Design Systems',
-    category: 'Product & Design',
-    location: 'New York, NY',
-    workMode: 'Hybrid',
-    salary: '$165k - $215k',
-    sponsorsH1b: true,
-    source: 'Lever',
-    postedAgo: '2h ago',
-  },
-  {
-    id: 'coinbase-fin',
-    company: 'Coinbase',
-    icon: siCoinbase,
-    title: 'Senior Financial Analyst, Strategic Finance',
-    category: 'Finance & Ops',
-    location: 'Remote (US)',
-    workMode: 'Remote (US)',
-    salary: '$142k - $178k',
-    sponsorsH1b: true,
-    source: 'Greenhouse',
-    postedAgo: '3h ago',
-  },
-  {
-    id: 'datadog-sec',
-    company: 'Datadog',
-    icon: siDatadog,
-    title: 'Backend Software Engineer, Distributed Tracing',
-    category: 'Engineering',
-    location: 'Boston, MA',
-    workMode: 'Hybrid',
-    salary: '$162k - $210k',
-    sponsorsH1b: true,
-    source: 'Greenhouse',
-    postedAgo: '4h ago',
-  },
-  {
-    id: 'nvidia-ml',
-    company: 'NVIDIA',
-    icon: siNvidia,
-    title: 'Senior Deep Learning Performance Engineer',
-    category: 'AI & Data',
-    location: 'Santa Clara, CA',
-    workMode: 'Hybrid',
-    salary: '$196k - $265k',
-    sponsorsH1b: true,
-    source: 'Workday',
-    postedAgo: '4h ago',
-  },
-  {
-    id: 'airbnb-pm',
-    company: 'Airbnb',
-    icon: siAirbnb,
-    title: 'Product Manager, Search & Discovery',
-    category: 'Product & Design',
-    location: 'Remote (US)',
-    workMode: 'Remote (US)',
-    salary: '$180k - $225k',
-    sponsorsH1b: true,
-    source: 'Greenhouse',
-    postedAgo: '5h ago',
-  },
-  {
-    id: 'cloudflare-ops',
-    company: 'Cloudflare',
-    icon: siCloudflare,
-    title: 'Revenue Operations Manager, Enterprise',
-    category: 'Finance & Ops',
-    location: 'Austin, TX',
-    workMode: 'Hybrid',
-    salary: '$135k - $168k',
-    sponsorsH1b: false,
-    source: 'Greenhouse',
-    postedAgo: '6h ago',
-  },
-  {
-    id: 'databricks-data',
-    company: 'Databricks',
-    icon: siDatabricks,
-    title: 'Staff Distributed Systems Engineer, Spark Runtime',
-    category: 'Engineering',
-    location: 'Mountain View, CA',
-    workMode: 'Hybrid',
-    salary: '$210k - $285k',
-    sponsorsH1b: true,
-    source: 'Greenhouse',
-    postedAgo: '7h ago',
-  },
-  {
-    id: 'notion-design',
-    company: 'Notion',
-    icon: siNotion,
-    title: 'Product Designer, Core Workspace',
-    category: 'Product & Design',
-    location: 'San Francisco, CA',
-    workMode: 'Hybrid',
-    salary: '$172k - $220k',
-    sponsorsH1b: true,
-    source: 'Ashby',
-    postedAgo: '8h ago',
-  },
-];
-
-function classifyRole(title: string, industry: string): Exclude<Category, 'All'> {
-  const t = `${title} ${industry}`.toLowerCase();
-  if (/\b(ai|ml|machine learning|data scien|research scien|deep learning|analytics|llm)\b/.test(t)) return 'AI & Data';
-  if (/\b(product manager|product design|ux|ui|design|brand|creative)\b/.test(t)) return 'Product & Design';
-  if (/\b(finance|financial|account|operations|ops|revenue|sales|marketing|recruiter|legal|hr|people|clinical|nurse)\b/.test(t)) return 'Finance & Ops';
-  return 'Engineering';
-}
-
 
 function toRecentJob(j: ApiRecentJob): RecentJob {
   const pay = payText(
@@ -190,7 +34,7 @@ function toRecentJob(j: ApiRecentJob): RecentJob {
     company: j.company,
     logoUrl: j.logo_url,
     title: j.title,
-    category: classifyRole(j.title, j.industry),
+    category: classifyRole(j.title),
     location: j.location || 'United States',
     workMode: WORK_MODE_LABEL[j.work_mode] ?? '',
     salary: pay ?? '',
@@ -200,29 +44,11 @@ function toRecentJob(j: ApiRecentJob): RecentJob {
   };
 }
 
-function BrandLogo({ icon, logoUrl, company }: { icon?: SimpleIcon; logoUrl?: string; company: string }) {
-  if (logoUrl || !icon) {
-    return <CompanyLogo name={company} url={logoUrl} size="lg" className="size-9" />;
-  }
-  return (
-    <span
-      aria-hidden="true"
-      title={company}
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-white shadow-2xs"
-    >
-      <svg viewBox="0 0 24 24" fill={`#${icon.hex}`} className="size-4.5">
-        <path d={icon.path} />
-      </svg>
-    </span>
-  );
-}
-
-/** Live (with graceful sample fallback) scrollable feed of roles indexed directly from employer career pages. */
+/** Live, scrollable feed of roles indexed directly from employer career pages. */
 export function JobsAddedToday({ openJobs, companies }: { openJobs: string; companies: string }) {
   const [category, setCategory] = useState<Category>('All');
   const live = useRecentJobs();
-  const liveJobs = live.data?.jobs?.length ? live.data.jobs.map(toRecentJob) : null;
-  const all = liveJobs ?? FALLBACK_JOBS;
+  const all = (live.data?.jobs ?? []).map(toRecentJob);
   const visible = category === 'All' ? all : all.filter((j) => j.category === category);
 
   return (
@@ -262,14 +88,27 @@ export function JobsAddedToday({ openJobs, companies }: { openJobs: string; comp
         <div className="mt-7 overflow-hidden rounded-xl border border-border bg-surface">
           <div className="flex items-center justify-between border-b border-border bg-surface-2/60 px-4 py-2 font-mono text-[11px] text-faint sm:px-5">
             <span>
-              {visible.length} {liveJobs ? 'live' : 'sample'} {visible.length === 1 ? 'role' : 'roles'}
-              {category !== 'All' ? ` in ${category}` : ''}
+              {live.isLoading
+                ? 'Loading roles'
+                : `${visible.length} live ${visible.length === 1 ? 'role' : 'roles'}${category !== 'All' ? ` in ${category}` : ''}`}
             </span>
             <span>Scroll to browse</span>
           </div>
           <div className="max-h-[340px] divide-y divide-border overflow-y-auto overscroll-contain">
-            {visible.length === 0 ? (
-              <p className="px-5 py-8 text-center text-xs text-muted">No recent roles in {category} right now. Try All.</p>
+            {live.isLoading ? (
+              Array.from({ length: 5 }, (_, i) => (
+                <div key={i} className="flex items-center gap-3.5 px-4 py-3.5 sm:px-5" aria-hidden="true">
+                  <span className="skeleton size-9 shrink-0 rounded-lg" />
+                  <span className="flex-1 space-y-2">
+                    <span className="skeleton block h-3.5 w-2/5 rounded" />
+                    <span className="skeleton block h-3 w-1/4 rounded" />
+                  </span>
+                </div>
+              ))
+            ) : visible.length === 0 ? (
+              <p className="px-5 py-8 text-center text-xs text-muted">
+                {all.length === 0 ? 'The newest roles could not be loaded. Sign up to browse them all.' : `No recent roles in ${category} right now. Try All.`}
+              </p>
             ) : (
               visible.map((job) => (
                 <Link
@@ -278,7 +117,7 @@ export function JobsAddedToday({ openJobs, companies }: { openJobs: string; comp
                   className="group flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/50 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                 >
                   <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
-                    <BrandLogo icon={job.icon} logoUrl={job.logoUrl} company={job.company} />
+                    <CompanyLogo name={job.company} url={job.logoUrl} size="lg" className="size-9" />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className="truncate text-sm font-semibold text-text transition-colors group-hover:text-accent">
@@ -322,9 +161,7 @@ export function JobsAddedToday({ openJobs, companies }: { openJobs: string; comp
 
         <div className="mt-4 flex flex-col justify-between gap-2 text-xs text-faint sm:flex-row sm:items-center">
           <span>
-            {liveJobs
-              ? 'Live postings indexed directly from employer career boards. Sign up to see matches scored against your resume.'
-              : 'Representative sample of roles indexed daily from employer career boards. Sign up to see live matches scored against your resume.'}
+            Live postings indexed directly from employer career boards. Sign up to see matches scored against your resume.
           </span>
           <Link to="/signup" className="shrink-0 font-medium text-text underline decoration-border underline-offset-4 hover:decoration-text">
             Browse all open roles

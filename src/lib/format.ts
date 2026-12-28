@@ -101,7 +101,7 @@ export function monthSpan(from: string | null | undefined, to: string | null | u
 export function compact(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return '—';
   const abs = Math.abs(n);
-  if (abs >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (abs >= 999_950) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
   if (abs >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
   return String(n);
 }
@@ -116,9 +116,9 @@ export function pct(n: number | null | undefined, digits = 1): string {
 export function runDuration(started: string, finished: string | null): string {
   if (!finished) return '…';
   const sec = (new Date(finished).getTime() - new Date(started).getTime()) / 1_000;
-  if (sec < 60) return `${sec.toFixed(1)}s`;
-  const m = Math.floor(sec / 60);
-  return `${m}m ${Math.round(sec % 60)}s`;
+  if (sec < 59.95) return `${sec.toFixed(1)}s`;
+  const whole = Math.round(sec);
+  return `${Math.floor(whole / 60)}m ${whole % 60}s`;
 }
 
 const REASONS: Record<string, string> = {
