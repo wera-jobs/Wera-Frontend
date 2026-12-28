@@ -41,6 +41,7 @@ describe('numbers', () => {
   it('compact', () => {
     expect(compact(712_300)).toBe('712.3k');
     expect(compact(1_200_000)).toBe('1.2M');
+    expect(compact(999_960)).toBe('1M');
     expect(compact(2000)).toBe('2k');
     expect(compact(42)).toBe('42');
     expect(compact(Number.NaN)).toBe('—');
@@ -51,6 +52,8 @@ describe('numbers', () => {
     expect(runDuration('2026-10-10T12:00:00Z', null)).toBe('…');
     expect(runDuration('2026-10-10T12:00:00Z', '2026-10-10T12:00:02.4Z')).toBe('2.4s');
     expect(runDuration('2026-10-10T12:00:00Z', '2026-10-10T12:01:12Z')).toBe('1m 12s');
+    expect(runDuration('2026-10-10T12:00:00Z', '2026-10-10T12:01:59.7Z')).toBe('2m 0s');
+    expect(runDuration('2026-10-10T12:00:00Z', '2026-10-10T12:00:59.97Z')).toBe('1m 0s');
   });
 });
 
