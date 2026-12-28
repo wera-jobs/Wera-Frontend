@@ -6,6 +6,7 @@ import { RequireAuth } from '../auth/RequireAuth';
 import { stubApi } from '../test/fixtures';
 import { renderApp } from '../test/render';
 import InfoPage from './InfoPage';
+import { classifyRole } from './recentJobs';
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 /** A posting as GET /api/public/recent-jobs sends it; the companies are invented. */
@@ -175,10 +176,17 @@ describe('landing page', () => {
     expect(field.querySelector('.hero-field-company')).toBeNull();
   });
 
-  it('lets visitors try the sample employer wage lookup', async () => {
+  it("looks employers up in the filings, and shows only what they hold (#460)", async () => {
+    const summary = (key: string) => key === 'orchard' ? {
+      key, name: 'Orchard AI', filings: 41, new_hires: 9, wage_median: 151000, period: { from: '2025-07-01', to: '2026-06-30' },
+      levels: [{ label: 'II', filings: 30, median_wage: 140000 }, { label: 'I', filings: 11, median_wage: 118000 }],
+      titles: [{ label: 'Field Botanist', filings: 20, median_wage: 140000 }],
+    } : { key, name: `${key} filed`, filings: 7, new_hires: 1, wage_median: 99000, levels: [], titles: [], period: { from: '2025-07-01', to: '2026-06-30' } };
     stubApi({
       'GET /api/auth/me': () => new Response('{}', { status: 401 }),
       'GET /api/public/stats': () => ({ companies: 572, industries: 28, open_jobs: 43742, h1b_filings: 495460, h1b_employers: 57990 }),
+      'GET /api/public/h1b/employer': (_init, url) => summary(url.searchParams.get('key') ?? ''),
+      'GET /api/public/h1b/employers': (_init, url) => ({ employers: (url.searchParams.get('q') ?? '').startsWith('orch') ? [{ key: 'orchard', name: 'Orchard AI', filings: 41, median_wage: 151000 }] : [] }),
     });
     renderApp(
       <Routes>
@@ -186,20 +194,52 @@ describe('landing page', () => {
       </Routes>,
       { path: '/' },
     );
-    const nvidiaBtn = await screen.findByRole('button', { name: 'NVIDIA' });
-    await userEvent.click(nvidiaBtn);
-    expect(screen.getByRole('heading', { level: 3, name: 'NVIDIA' })).toBeInTheDocument();
-    expect(screen.getByText('$196k')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: 'stripe filed' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'NVIDIA' }));
+    expect(await screen.findByRole('heading', { level: 3, name: 'nvidia filed' })).toBeInTheDocument();
+    expect(screen.queryByText(/by DOL level/)).not.toBeInTheDocument();
 
-    const search = screen.getByLabelText('Try a sample employer lookup');
-    await userEvent.type(search, 'Unknown Corp');
-    expect(screen.getByText(/isn't in this 10-employer preview/)).toBeInTheDocument();
+    const search = screen.getByLabelText('Look up an employer');
+    await userEvent.type(search, 'orch');
+    await userEvent.click(await screen.findByRole('button', { name: /Orchard AI/ }));
+    expect(await screen.findByRole('heading', { level: 3, name: 'Orchard AI' })).toBeInTheDocument();
+    expect(screen.getAllByText(/^Lvl /).map((e) => e.textContent)).toEqual(['Lvl I', 'Lvl II']);
+    expect(screen.getByText('Field Botanist')).toBeInTheDocument();
+    expect(screen.getByText('certified filings, year to Jun 2026')).toBeInTheDocument();
+
+    await userEvent.clear(search);
+    await userEvent.type(search, 'zzyzx');
+    expect(await screen.findByText(/No H-1B filings found for/)).toBeInTheDocument();
+    expect(screen.queryByText(/isn't in this/)).not.toBeInTheDocument();
   });
+
+  it('says when the filings could not be loaded, without figures of its own', async () => {
+    stubApi({
+      'GET /api/auth/me': () => new Response('{}', { status: 401 }),
+      'GET /api/public/h1b/employer': () => new Response('{}', { status: 500 }),
+      'GET /api/public/recent-jobs': () => new Response('{}', { status: 500 }),
+    });
+    renderApp(
+      <Routes>
+        <Route element={<RequireAuth />}><Route index element={<p>today</p>} /></Route>
+      </Routes>,
+      { path: '/' },
+    );
+    expect(await screen.findByText(/The filings could not be loaded/)).toBeInTheDocument();
+    expect(screen.queryByText('median base')).not.toBeInTheDocument();
+    expect(await screen.findByText(/The newest roles could not be loaded/)).toBeInTheDocument();
+    expect(screen.getByText('0 live roles')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['Data Scientist, Growth', 'AI & Data'], ['Analytics Engineer', 'AI & Data'], ['Senior Product Designer', 'Product & Design'], ['Product Manager', 'Product & Design'],
+    ['Account Executive', 'Finance & Ops'], ['Senior Accountant', 'Finance & Ops'], ['Backend Engineer, Payments', 'Engineering'], ['Registered Nurse, ICU', null], ['Forklift Operator', null],
+  ])('puts %s under %s', (title, want) => expect(classifyRole(title)).toBe(want));
 
   it('filters jobs added today, toggles FAQ answers, and renders footer social placeholders', async () => {
     stubApi({
       'GET /api/auth/me': () => new Response('{}', { status: 401 }),
-      'GET /api/public/stats': () => ({ companies: 572, industries: 28, open_jobs: 43742, h1b_filings: 495460, h1b_employers: 57990 }),
+      'GET /api/public/recent-jobs': () => ({ jobs: FEED }),
     });
     renderApp(
       <Routes>
@@ -211,8 +251,9 @@ describe('landing page', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Jobs added today.' })).toBeInTheDocument();
     const designTab = screen.getByRole('tab', { name: 'Product & Design' });
     await userEvent.click(designTab);
-    expect(screen.getByText('Product Designer, Design Systems')).toBeInTheDocument();
-    expect(screen.queryByText('Software Engineer, Payments Infrastructure')).not.toBeInTheDocument();
+    const list = screen.getByText('1 live role in Product & Design').parentElement!.parentElement!;
+    expect(within(list).getByText('Product Designer, Growth')).toBeInTheDocument();
+    expect(within(list).queryByText('Backend Engineer, Payments')).not.toBeInTheDocument();
 
     const autoApplyQ = screen.getByRole('button', { name: /Does Wera auto-apply/ });
     expect(autoApplyQ).toHaveAttribute('aria-expanded', 'false');
