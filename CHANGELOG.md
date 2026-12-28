@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.43.4](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.43.3...wera-frontend-v0.43.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* carry rounded seconds into minutes and thousands into millions ([#462](https://github.com/wera-jobs/Wera-Frontend/issues/462)) ([af127f7](https://github.com/wera-jobs/Wera-Frontend/commit/af127f7a66a8f3622ff679a642708a37ccf99202))
+* December 27 review ([7da513a](https://github.com/wera-jobs/Wera-Frontend/commit/7da513a0512a1e45d95302186021bf0511ecb90b))
+* **landing:** drop the made-up postings and sort titles correctly ([#461](https://github.com/wera-jobs/Wera-Frontend/issues/461)) ([f513d1c](https://github.com/wera-jobs/Wera-Frontend/commit/f513d1ce80f9d10d439f28487eb34f455f5a6cc9))
+* **landing:** show the filings' own figures instead of invented ones ([#460](https://github.com/wera-jobs/Wera-Frontend/issues/460)) ([41dc0f8](https://github.com/wera-jobs/Wera-Frontend/commit/41dc0f84143df2a2393415f935e93e4d9e7ad9a8))
+
 ## [0.43.3](https://github.com/wera-jobs/Wera-Frontend/compare/wera-frontend-v0.43.2...wera-frontend-v0.43.3) (2026-12-27)
 
 
